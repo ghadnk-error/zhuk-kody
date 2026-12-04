@@ -166,6 +166,28 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 #v-academy .ac-actions{margin:14px 0}#v-academy .ac-loading{text-align:center;padding:35px 10px;color:var(--muted)}
 #v-academy .ac-missing{outline:2px solid #c0392b}
 
+#v-academy .ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+#v-academy .ac-stats>div{padding:10px;border-radius:14px;background:rgba(255,255,255,.45);display:grid;gap:2px}
+#v-academy .ac-stats b{font-size:22px}#v-academy .ac-stats small{font-size:11px;color:var(--tx2)}
+#v-academy .ac-level-line{display:flex;justify-content:space-between;gap:10px;margin:13px 0 6px;font-size:12px}
+#v-academy .ac-level-line>div{display:grid;gap:2px}#v-academy .ac-level-line small{color:var(--tx2)}
+#v-academy .ac-level-track{height:7px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden}
+#v-academy .ac-level-track i{display:block;height:100%;background:var(--accent);border-radius:9px}
+#v-academy .ac-mode{display:flex;align-items:center;gap:12px;width:100%;padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#v-academy .ac-mode:last-child{border:0}#v-academy .ac-mode>span:nth-child(2){display:grid;gap:3px;flex:1}
+#v-academy .ac-mode small{font-size:12px;color:var(--muted)}#v-academy .ac-mode-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:var(--t4);font-size:21px}
+#v-academy .ac-achievements{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#v-academy .ac-achievement{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:13px;background:var(--bg);opacity:.55}
+#v-academy .ac-achievement.unlocked{opacity:1;border:1px solid var(--line)}
+#v-academy .ac-achievement>span{font-size:20px}#v-academy .ac-achievement>div{display:grid;gap:3px}
+#v-academy .ac-achievement b{font-size:12px}#v-academy .ac-achievement small{font-size:10px;line-height:1.35;color:var(--muted)}
+#v-academy .ac-count{float:right;font-size:12px;color:var(--muted);font-weight:500}
+#v-academy .ac-earned{margin:13px auto 0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.5);font-size:19px;font-weight:900;max-width:230px}
+#v-academy .ac-earned small{display:block;font-size:10px;font-weight:500;color:var(--tx2)}
+#v-academy .ac-new-badge{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+@media(max-width:380px){#v-academy .ac-achievements{grid-template-columns:1fr}}
+
+
 </style>
 </head>
 <body>
