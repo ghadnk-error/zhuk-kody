@@ -25,12 +25,25 @@ function header(title,sub){return `<div class="ac-head"><button class="ac-back" 
 function goHome(){if(nextTimer)clearTimeout(nextTimer);renderHome();}
 function renderHome(){
  const p=progress(),r=rank(p.xp);
- root().innerHTML=`<div class="ac-hero"><div class="ac-mark">ОҚУ · ЖАТТЫҒУ · ДАМУ</div><h2>Күзетші академиясы</h2><p>Сұрақтың мәнін түсін. Дұрыс жауапты есте сақта. Деңгейден деңгейге өт.</p><div class="ac-stats"><div><b>${p.xp}</b><small>XP ұпайы</small></div><div><b>${r.n}</b><small>Дәреже</small></div><div><b>${p.completedLevels.length}/13</b><small>Аяқталған деңгей</small></div></div><div class="ac-level-line"><b>${r.name}</b><span>${r.left?`${r.left} XP қалды`:'Ең жоғары дәреже'}</span></div><div class="ac-level-track"><i style="width:${r.pct}%"></i></div></div>
- <div class="ac-card ac-start-card"><button class="ac-play" id="ac-play"><span class="ac-play-icon">▶</span><span><b>ОЙЫНДЫ БАСТАУ</b><small>Бірінші деңгейден баста</small></span></button></div>
+ root().innerHTML=`<div class="ac-hero"><div class="ac-mark">ОҚУ · ЖАТТЫҒУ · ДАМУ</div><h2>Күзетші академиясы</h2><p>Емтиханға дайындал. Кәсіби біліміңді жетілдір.</p><div class="ac-stats"><div><b>${p.xp}</b><small>XP ұпайы</small></div><div><b>${r.n}</b><small>Дәреже</small></div><div><b>${p.completedLevels.length}/13</b><small>Аяқталған деңгей</small></div></div><div class="ac-level-line"><b>${r.name}</b><span>${r.left?`${r.left} XP қалды`:'Ең жоғары дәреже'}</span></div><div class="ac-level-track"><i style="width:${r.pct}%"></i></div></div>
+ <div class="ac-card ac-path-card"><button class="ac-path" id="ac-exam"><span class="ac-path-icon">📝</span><span><b>ЕМТИХАНҒА ДАЙЫНДЫҚ</b><small>Ресми тесттер · сынақ емтиханы · қателермен жұмыс</small></span><span>›</span></button></div>
+ <div class="ac-card ac-path-card"><button class="ac-path" id="ac-pro"><span class="ac-path-icon">🛡️</span><span><b>КӘСІБИ ДАМУ</b><small>Қызметтік білім · жағдаяттар · тәжірибелік тапсырмалар</small></span><span>›</span></button></div>
  <div class="ac-card"><button class="ac-mode" id="ac-review"><span class="ac-mode-icon">↻</span><span><b>Қате сұрақтарды қайталау</b><small>${Object.keys(p.wrong).length} сұрақ қайталауды күтуде</small></span><span>›</span></button></div>
  <div class="ac-card"><h3>Жетістіктер <small class="ac-count">${p.achievements.length}/${badges.length}</small></h3><div class="ac-achievements">${badges.map(b=>`<div class="ac-achievement ${p.achievements.includes(b[0])?'unlocked':''}"><span>${p.achievements.includes(b[0])?'🏅':'🔒'}</span><div><b>${b[1]}</b><small>${b[2]}</small></div></div>`).join('')}</div></div>
- <div class="ac-foot">Әр деңгейде 10 сұрақ. Келесі деңгейге өту үшін кемінде ${PASS}/10 дұрыс жауап қажет. Жеке прогресс осы құрылғыда сақталады.</div>`;
- root().querySelector('#ac-play').onclick=renderLevels;root().querySelector('#ac-review').onclick=startReview;
+ <div class="ac-foot">Жеке прогресс әзірге осы құрылғыда сақталады.</div>`;
+ root().querySelector('#ac-exam').onclick=renderExamHome;root().querySelector('#ac-pro').onclick=renderProfessional;root().querySelector('#ac-review').onclick=startReview;
+}
+function renderExamHome(){
+ root().innerHTML=`${header('Емтиханға дайындық','Ресми сұрақтар негізінде')}<div class="ac-card"><h3>Сынақ емтиханы</h3><p class="ac-muted">10 ресми нұсқаның біреуі кездейсоқ таңдалады. 13 тест сұрағына жауап бересің. Соңында нәтижең көрсетіледі.</p><button class="ac-submit" id="ac-exam-start">Сынақ емтиханын бастау</button></div><div class="ac-card"><h3>Ойын арқылы дайындалу</h3><p class="ac-muted">13 деңгей, әр деңгейде 10 сұрақ. Сұрақтар мен жауап нұсқалары араластырылады.</p><button class="ac-submit" id="ac-level-start">Деңгейлерге өту</button></div><div class="ac-foot">Ресми сұрақтардың мәтіні мен жауаптары бастапқы құжаттағыдай сақталады.</div>`;
+ root().querySelector('#ac-back').onclick=goHome;root().querySelector('#ac-exam-start').onclick=startExam;root().querySelector('#ac-level-start').onclick=renderLevels;
+}
+function renderProfessional(){
+ root().innerHTML=`${header('Кәсіби даму','Күнделікті қызметке қажетті білім')}<div class="ac-card"><h3>Оқу бағдарламасы әзірленуде</h3><p class="ac-muted">Бұл бөлімге қызметтік нұсқаулықтар мен ресми оқу материалдары негізінде тақырыптық сабақтар, жағдаяттық тапсырмалар және тәжірибелік жаттығулар енгізіледі.</p></div><div class="ac-card"><h3>Материалдардың қағидасы</h3><p class="ac-muted">Ресми дереккөзде жоқ талаптар мен дұрыс жауаптарды ойдан қоспаймыз. Әр сабақтың мазмұны бекітілген құжатқа сүйенеді.</p></div><div class="ac-foot">Келесі кезеңде осы бөлімнің оқу материалдарын толтырамыз.</div>`;
+ root().querySelector('#ac-back').onclick=goHome;
+}
+function startExam(){
+ const t=bank[Math.floor(Math.random()*bank.length)];const qs=t.questions.filter(q=>q.type==='multiple_choice').map(q=>({...q,testNumber:t.testNumber,shown:shuffle(Object.entries(q.options||{}).map(([key,text])=>({key,text})))}));
+ game={mode:'exam',variant:t.testNumber,practical:t.questions.filter(q=>q.type==='practical'),qs,index:0,answers:{},earned:0};showQuestion();
 }
 function renderLevels(){
  const p=progress(),sets=levelSets(),unlocked=Math.max(1,p.unlockedLevel||1);
@@ -46,7 +59,7 @@ function startLevel(n){
 function showQuestion(){
  if(nextTimer)clearTimeout(nextTimer);
  const g=game,q=g.qs[g.index],total=g.qs.length;
- root().innerHTML=`${header(g.mode==='review'?'Қате сұрақтарды қайталау':`${g.level}-деңгей`,`Сұрақ ${g.index+1} / ${total}`)}<div class="ac-progress"><span style="width:${g.index/total*100}%"></span></div><div class="ac-single-question"><div class="ac-question-count">${g.index+1} / ${total}</div><div class="ac-single-text">${fmt(q.question)}</div></div><div class="ac-answer-list">${q.shown.map(o=>`<button class="ac-answer" data-choice="${esc(o.key)}">${fmt(o.text)}</button>`).join('')}</div><div class="ac-single-hint">Бір жауапты таңда.</div>`;
+ root().innerHTML=`${header(g.mode==='review'?'Қате сұрақтарды қайталау':g.mode==='exam'?`Сынақ емтиханы · ${g.variant}-нұсқа`:`${g.level}-деңгей`,`Сұрақ ${g.index+1} / ${total}`)}<div class="ac-progress"><span style="width:${g.index/total*100}%"></span></div><div class="ac-single-question"><div class="ac-question-count">${g.index+1} / ${total}</div><div class="ac-single-text">${fmt(q.question)}</div></div><div class="ac-answer-list">${q.shown.map(o=>`<button class="ac-answer" data-choice="${esc(o.key)}">${fmt(o.text)}</button>`).join('')}</div><div class="ac-single-hint">Бір жауапты таңда.</div>`;
  root().querySelector('#ac-back').onclick=goHome;root().querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>answer(b.dataset.choice,b));
  root().scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -59,7 +72,12 @@ function answer(key,button){
  save(p);
  const feedback=document.createElement('div');feedback.className=`ac-feedback ${correct?'is-ok':'is-bad'}`;feedback.innerHTML=correct?'<b>Дұрыс жауап!</b><span>Жарайсың!</span>':`<b>Дұрыс емес.</b><span>Дұрыс жауап: ${fmt(q.options[q.correctAnswer]||'')}</span>`;
  root().querySelector('.ac-answer-list').after(feedback);
- nextTimer=setTimeout(()=>{g.index++;if(g.index<g.qs.length)showQuestion();else if(g.mode==='review')reviewResult();else levelResult();},1250);
+ nextTimer=setTimeout(()=>{g.index++;if(g.index<g.qs.length)showQuestion();else if(g.mode==='review')reviewResult();else if(g.mode==='exam')examResult();else levelResult();},1250);
+}
+function examResult(){
+ const g=game,score=g.qs.filter(q=>g.answers[id(q)]===q.correctAnswer).length;
+ root().innerHTML=`${header('Емтихан нәтижесі',`${g.variant}-нұсқа`)}<div class="ac-result"><div class="ac-score">${score}<small>/${g.qs.length}</small></div><b>${Math.round(score/g.qs.length*100)}% дұрыс жауап</b><p>${score>=10?'Жақсы нәтиже!':'Қателерді қарап, қайта дайындал.'}</p></div><div class="ac-card"><h3>Практикалық тапсырмалар</h3><p class="ac-muted">Бұл тапсырмалар автоматты түрде бағаланбайды. Оларды нұсқаушының немесе жауапты маманның қатысуымен орындау қажет.</p>${g.practical.map((q,i)=>`<div class="ac-review"><b>${q.number}-тапсырма</b><p>${fmt(q.question)}</p></div>`).join('')}</div><div class="ac-actions"><button class="ac-submit" id="ac-exam-again">Тағы бір сынақ емтиханы</button><button class="ac-secondary" id="ac-exam-home">Емтихан бөліміне оралу</button></div>`;
+ root().querySelector('#ac-exam-again').onclick=startExam;root().querySelector('#ac-exam-home').onclick=renderExamHome;
 }
 function levelResult(){
  const g=game,p=progress(),score=g.qs.filter(q=>g.answers[id(q)]===q.correctAnswer).length;
