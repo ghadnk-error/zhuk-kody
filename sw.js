@@ -1,4 +1,4 @@
-const CACHE = "kuzetshi-v18"; // деректер немесе бет жаңарса, v17 -> v18 деп өзгертіңіз
+const CACHE = "kuzetshi-v19"; // деректер немесе бет жаңарса, v18 -> v19 деп өзгертіңіз
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "academy.js", "kuzetshi_academy_question_bank_v1.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -234,6 +234,13 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 #v-academy .ac-path>span:last-child{font-size:25px;color:var(--muted)}
 #v-academy .ac-path-card{padding:7px 15px}
 
+
+#v-academy .ac-field-label{display:grid;gap:7px;font-size:13px;font-weight:700;margin:12px 0}
+#v-academy .ac-field-label input,#v-academy .ac-field-label select{width:100%;box-sizing:border-box;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+#v-academy .ac-board-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#v-academy .ac-board-row:last-child{border:0}
+#v-academy .ac-board-row span{font-weight:800}
+#v-academy .ac-board-row small{grid-column:1/-1;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -246,7 +253,7 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 <a class="tile" href="#stations" style="background:var(--t2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg><div><b>Станциялар</b><span>Атауы немесе коды бойынша іздеу</span></div></a>
 <a class="tile" href="#hours" style="background:var(--t3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><div><b>Сағат</b><span>Менің сағатым және норма</span></div></a>
 <a class="tile" id="t-calc" href="#calc" style="background:var(--t4)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"></path></svg><div><b>Есептегіш<span class="vip">VIP</span></b><span>Маршрут бойынша жұмыс сағатын есептеу</span></div></a>
-<a class="tile" href="#academy" style="background:var(--t4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"></path><path d="M6.5 10.2V15c3.6 2.7 7.4 2.7 11 0v-4.8M21 8v6"></path><path d="M5 17.5c4.5 3.5 9.5 3.5 14 0"></path></svg><div><b>Күзетші академиясы</b><span>Білімді тексеру және кәсіби дайындық</span></div></a>
+<a class="tile" href="#academy" style="background:var(--t4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"></path><path d="M6.5 10.2V15c3.6 2.7 7.4 2.7 11 0v-4.8M21 8v6"></path><path d="M5 17.5c4.5 3.5 9.5 3.5 14 0"></path></svg><div><b>Дода</b><span>Білім, шеберлік және кәсіби дайындық</span></div></a>
 </div>
 </section>
 <section id="v-wagons" hidden>
@@ -279,7 +286,7 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
     <div class="cb" id="c-res"></div>
 </section>
 <section id="v-academy" hidden>
-  <div class="tb"><a class="bk" href="#home" aria-label="Артқа"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>Күзетші академиясы</div>
+  <div class="tb"><a class="bk" href="#home" aria-label="Артқа"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>Дода</div>
   <div id="academy-app"></div>
 </section>
 </main>
@@ -533,6 +540,7 @@ $('lo').onclick=()=>{save('');window.__setVip&&window.__setVip(false);ME=null;$(
 $('app').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-i]');if(b){sel=+b.dataset.i;draw()}const a=e.target.closest&&e.target.closest('button[data-a]');if(a){asel=a.dataset.a;draw()}});
 let inited=false;
 window.__hoursInit=()=>{if(inited)return;inited=true;TOKEN?start():loginView()};
+window.__hoursAcademyAuth=async()=>{if(!TOKEN)return false;const r=await call('/api/me');if(r.s===401){save('');ME=null;inited=false;return false;}if(!r.ok||r.j.must_change)return false;ME=r.j;return true;};
 if(document.body.dataset.view==='hours')window.__hoursInit();
 })();
 /*ENDHOURS*/
