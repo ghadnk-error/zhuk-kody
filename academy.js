@@ -45,7 +45,8 @@ function renderExamHome(){
  root().querySelector('#ac-back').onclick=goHome;root().querySelector('#ac-exam-start').onclick=startExam;root().querySelector('#ac-level-start').onclick=renderLevels;
 }
 function renderProfessional(){
- root().innerHTML=`${header('Кәсіби даму','Күнделікті қызметке қажетті білім')}<div class="ac-card"><h3>Оқу бағдарламасы әзірленуде</h3><p class="ac-muted">Бұл бөлімге қызметтік нұсқаулықтар мен ресми оқу материалдары негізінде тақырыптық сабақтар, жағдаяттық тапсырмалар және тәжірибелік жаттығулар енгізіледі.</p></div><div class="ac-card"><h3>Материалдардың қағидасы</h3><p class="ac-muted">Ресми дереккөзде жоқ талаптар мен дұрыс жауаптарды ойдан қоспаймыз. Әр сабақтың мазмұны бекітілген құжатқа сүйенеді.</p></div><div class="ac-foot">Келесі кезеңде осы бөлімнің оқу материалдарын толтырамыз.</div>`;
+ if(window.__professionalInit){window.__professionalInit();return;}
+ root().innerHTML=`${header('Кәсіби дайындық','Тәжірибе және білімді тексеру')}<div class="ac-card">Кәсіби дайындық модулі жүктелмеді. Бетті жаңартып көріңіз.</div>`;
  root().querySelector('#ac-back').onclick=goHome;
 }
 function startExam(){
