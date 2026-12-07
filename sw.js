@@ -1,5 +1,5 @@
 /* Күзетші көмекшісі — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v22";
+const CACHE = "kuzetshi-v23";
 const FILES = [
   "./",
   "index.html",
@@ -15,7 +15,8 @@ const FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(FILES))
+      // HTTP кэшін айналып өтіп, әр файлды желіден жаңадан алады
+      .then(cache => Promise.all(FILES.map(f => cache.add(new Request(f, { cache: "reload" })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -60,18 +61,17 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Қалған файлдар кэштен жылдам ашылады; жаңа SW нұсқасы
-  // оларды install кезінде жаңа кэшке қайта жүктеп алады.
+  // Қалған файлдар: кэштен бірден беріледі, фонда желіден жаңартылады
+  // (stale-while-revalidate). Келесі ашқанда жаңа нұсқа қолданылады.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
+    caches.open(CACHE).then(cache =>
+      cache.match(request).then(cached => {
+        const network = fetch(request).then(response => {
+          if (response && response.ok) cache.put(request, response.clone());
+          return response;
+        }).catch(() => cached);
+        return cached || network;
+      })
+    )
   );
 });

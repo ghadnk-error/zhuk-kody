@@ -63,9 +63,16 @@ function renderLesson(id=currentLessonId){
  root().querySelector('#pro-back').onclick=renderHome;root().querySelector('#pro-cases').onclick=()=>runSet('case',l.id);root().querySelector('#pro-quiz').onclick=()=>runSet('quiz',l.id);
 }
 let session=null;
+function shuffleItems(items){
+ return items.map(it=>{
+  const order=it.a.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  return {...it,a:order.map(i=>it.a[i]),c:order.indexOf(it.c)};
+ });
+}
 function runSet(type,id=currentLessonId){
  currentLessonId=id;const l=lessons.find(x=>x.id===id)||lessons[0],items=type==='case'?l.cases:l.quiz;
- session={type,items,index:0,correct:0,selected:null,locked:false};
+ session={type,items:shuffleItems(items),index:0,correct:0,selected:null,locked:false};
  showItem();
 }
 function showItem(){
