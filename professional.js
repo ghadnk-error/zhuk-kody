@@ -27,34 +27,44 @@ const lessons=[{
   {q:'Күзетші білуге тиіс құжаттардың қатарына қайсысы кіреді?',a:['Пойыздар жүрісі және маневрлік жұмыс жөніндегі нұсқаулық','Жолаушыларға арналған жарнама ережесі','Қала ішіндегі автобус кестесі'],c:0,ref:'8-тармақ'},
   {q:'Қызметтік қаруға қатысты қандай білім талап етіледі?',a:['Тек сыртқы түрін білу','Алу, есепке алу, сақтау, беру, қолдану және тасымалдау тәртібін білу','Онымен тексеру жүргізу'],c:1,ref:'8-тармақ'}
  ]
-}];
+
+},{id:'preparation',title:'Қызметке шығуға дайындық',subtitle:'Нұсқаулықтың 20–27-тармақтары',source:'«Әскерилендірілген темір жол күзеті» ЖШС Түркістан филиалының 2025 жылғы қауіпсіздік және еңбекті қорғау жөніндегі нұсқаулығы, 6-бет.',intro:'Қызметке шығар алдында арнайы киім мен аяқ киімді тексеру, медициналық тексеруден өту, нұсқама алу және қызметтік қаруды қабылдау кезіндегі қауіпсіздік талаптарын бекіт.',cases:[
+{q:'Қызметке шығар алдында арнайы киіміңіздің түймесі үзіліп, аяқ киіміңіздің табаны тайғанақ екенін байқадыңыз. Не істеу керек?',a:['Осы күйінде қызметке шығу','Кемшілікті жойып, киім мен аяқ киімнің жарамдылығын қамтамасыз ету','Тек ауа райы суық болса ғана ауыстыру'],c:1,why:'Нұсқаулық арнайы киім мен аяқ киімнің жарамдылығын, тазалығын, қолайлылығын, ауа райы мен температураға сәйкестігін тексеруді және талапқа сай киінуді міндеттейді.',ref:'20–22-тармақтар'},
+{q:'Жұмыс ауысымы алдында медициналық тексеру кезінде өзіңізді нашар сезініп, денсаулығыңызға шағымыңыз барын байқадыңыз. Қалай әрекет етесіз?',a:['Ештеңе айтпай, қызметке кірісу','Медициналық қызметкерге немесе өз басшыңызға міндетті түрде хабарлау','Ауысым біткен соң айту'],c:1,why:'Медициналық тексеру кезінде күзетші өзін нашар сезінсе немесе денсаулығына байланысты шағымы болса, медициналық қызметкерлерге не өз басшысына міндетті түрде айтуы тиіс.',ref:'24-тармақ'},
+{q:'Қызметке шығар алдында кезекші атқыштар тобының басшысы мақсатты нұсқама беріп, қауіпсіз жүру бағытын түсіндірді. Сіз не істеуіңіз керек?',a:['Нұсқаманы тыңдап, көрсетілген қауіпсіздік шараларын орындау','Тек өзіңіз білетін жолмен жүру','Нұсқаманы қажет емес деп санау'],c:0,why:'Қызметке шығар алдында мақсатты нұсқама алынып, қызметтік міндет ерекшелігіне сәйкес қауіпсіздік шаралары түсіндіріледі.',ref:'25-тармақ'},
+{q:'Қызметке шығар алдында қаруды қабылдау кезінде оның жарамдылығына қатысты күмәніңіз туындады. Қандай шешім дұрыс?',a:['Күмәнге қарамастан қабылдап алу','Қару қабылдау және беру тәртібін сақтап, жауапты басшыға хабарлау','Өз бетіңізше жөндеуге тырысу'],c:1,why:'Қаруды қабылдау кезінде оның жағдайы мен жұмысқа жарамдылығы мұқият тексеріледі. Қару белгіленген тәртіппен және жауапты басшының бақылауымен қабылданады.',ref:'26–27-тармақтар'},
+{q:'Қызмет кезінде арнайы киім қозғалысыңызды шектеп, тар жерде кедергі келтіріп тұрғанын байқадыңыз. Нұсқаулыққа сай қандай талапты ескеру қажет?',a:['Қауіпсіздікке кедергі келтірсе де солай жүре беру','Киім мен аяқ киімнің қызмет бойы қозғалысқа кедергі келтірмеуін қамтамасыз ету','Арнайы киімді ауысымның ортасында шешіп тастау'],c:1,why:'Арнайы киім мен аяқ киім бүкіл жұмыс уақытында киілуі, қозғалыс кезінде қыспауы және тар жерлерде кедергі келтірмеуі тиіс.',ref:'22-тармақ'}
+],quiz:[
+{q:'Қызметке шығар алдында арнайы киім мен аяқ киімнің қандай қасиеттері тексеріледі?',a:['Тек түсі','Жарамдылығы, тазалығы, қолайлылығы және ауа райы мен температураға сәйкестігі','Тек өлшемі'],c:1,ref:'20-тармақ'},
+{q:'Арнайы киімнің қандай бөлшегі бекітілуі керек?',a:['Жеңінің түймелері тағылуы керек','Тек қалтасы жабылуы керек','Бас киім шешілуі керек'],c:0,ref:'21-тармақ'},
+{q:'Көйлектің етегі қалай болуы тиіс?',a:['Сыртқа шығып тұруы керек','Ішке салынып, сыртқа шығып тұрмауы керек','Маңызы жоқ'],c:1,ref:'21-тармақ'},
+{q:'Арнайы киім мен аяқ киімге қатысты қандай талап бар?',a:['Тек қызмет басында кию жеткілікті','Бүкіл жұмыс уақытында киіп, қозғалысқа кедергі келтірмеуін қамтамасыз ету','Қолайсыздық болса шешіп тастау'],c:1,ref:'22-тармақ'},
+{q:'Жұмыс ауысымы алдында медициналық тексеруді кім жүргізеді?',a:['Филиалдың атқыштар командасының фельдшерлері','Кез келген әріптес','Күзетілетін жүктің иесі'],c:0,ref:'23-тармақ'},
+{q:'Медициналық тексеру кезінде денсаулығыңызға шағымыңыз болса, кімге айту керек?',a:['Тек әріптеске','Медициналық қызметкерлерге немесе өз басшыңызға','Ешкімге айтпау керек'],c:1,ref:'24-тармақ'},
+{q:'Қызметке шығар алдында мақсатты нұсқаманы кім береді?',a:['Кезекші атқыштар тобының басшысы немесе оның көмекшісі','Кез келген жолаушы','Күзетілетін жүктің иесі'],c:0,ref:'25-тармақ'},
+{q:'Мақсатты нұсқама нені қамтиды?',a:['Тек ауысым кестесін','Қызметке бару сапарындағы қауіпсіз жолдар мен міндет ерекшелігіне сай қауіпсіздік шараларын','Тек демалыс уақытын'],c:1,ref:'25-тармақ'},
+{q:'Қаруды қабылдаған кезде нұсқаулық не істеуді талап етеді?',a:['Жағдайы мен жұмысқа жарамдылығын мұқият тексеруді','Өз бетімен жөндеуді','Тексермей қабылдауды'],c:0,ref:'26-тармақ'},
+{q:'Қару беру және қабылдау қандай жағдайда жүргізіледі?',a:['Кез келген жерде, бақылаусыз','Жауапты басшының немесе көмекшісінің бақылауымен, арнайы жабдықталған жерде және тиісті нұсқаулыққа сай','Күзетшінің өз бетінше таңдаған тәртібімен'],c:1,ref:'27-тармақ'}
+]}];
 let state={};
 function read(){try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){state={}}}
 function write(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}
 function header(title,sub){return `<div class="ac-head"><button class="ac-back" id="pro-back">‹</button><div><b>${esc(title)}</b><small>${esc(sub||'')}</small></div></div>`}
+let currentLessonId='general-rules';
 function renderHome(){
- const done=state[lessons[0].id]||{},score=done.bestScore;
- root().innerHTML=`${header('Кәсіби дайындық','Тәжірибе және білімді тексеру')}
- <div class="ac-card"><h3>Кәсіби дайындық</h3><p class="ac-muted">Қызметтік білімді нақты жағдаяттар мен қысқа тест арқылы бекіт. Ұзақ мәтін оқудың қажеті жоқ.</p></div>
- <button class="ac-level-card" id="pro-lesson" style="width:100%;text-align:left"><span class="ac-level-badge">1</span><span><b>ЖАЛПЫ ЕРЕЖЕЛЕР</b><small>5 жағдаят · 10 тест сұрағы</small></span><span class="ac-level-arrow">›</span></button>
- <div class="ac-card" style="margin-top:12px"><h3>Меңгеру нәтижесі</h3><div class="ac-board-row"><b>Тәжірибе</b><span>${done.caseDone?'Аяқталды':'Басталмаған'}</span></div><div class="ac-board-row"><b>Тексеру</b><span>${score===undefined?'Әзірге нәтиже жоқ':`${score}/10`}</span></div><div class="ac-board-row"><b>Мәртебе</b><span>${done.passed?'Меңгерілді':'Жалғасуда'}</span></div></div>
- <div class="ac-foot">${esc(lessons[0].source)} Нәтиже осы құрылғыда сақталады.</div>`;
+ const cards=lessons.map((l,i)=>{const d=state[l.id]||{};return `<button class="ac-level-card" data-pro-lesson="${esc(l.id)}" style="width:100%;text-align:left;margin-top:10px"><span class="ac-level-badge">${i+1}</span><span><b>${esc(l.title.toUpperCase())}</b><small>5 жағдаят · 10 тест сұрағы · ${d.passed?'Меңгерілді':'Жалғасуда'}</small></span><span class="ac-level-arrow">›</span></button>`}).join('');
+ root().innerHTML=`${header('Кәсіби дайындық','Тәжірибе және білімді тексеру')}<div class="ac-card"><h3>Кәсіби дайындық</h3><p class="ac-muted">Қызметтік білімді нақты жағдаяттар мен қысқа тест арқылы бекіт. Ұзақ мәтін оқудың қажеті жоқ.</p></div>${cards}<div class="ac-card" style="margin-top:12px"><h3>Меңгеру нәтижесі</h3>${lessons.map((l,i)=>{const d=state[l.id]||{};return `<div class="ac-board-row"><b>${i+1}. ${esc(l.title)}</b><span>${d.bestScore===undefined?'Басталмаған':`${d.bestScore}/10 · ${d.passed?'Меңгерілді':'Қайталау қажет'}`}</span></div>`}).join('')}</div><div class="ac-foot">${esc(lessons[0].source)} Нәтиже осы құрылғыда сақталады.</div>`;
  root().querySelector('#pro-back').onclick=()=>{if(window.__academyInit)window.__academyInit()};
- root().querySelector('#pro-lesson').onclick=renderLesson;
+ root().querySelectorAll('[data-pro-lesson]').forEach(b=>b.onclick=()=>renderLesson(b.dataset.proLesson));
 }
-function renderLesson(){
- const l=lessons[0],done=state[l.id]||{};
- root().innerHTML=`${header('Жалпы ережелер','1-сабақ')}<div class="ac-card"><h3>Мақсат</h3><p class="ac-muted">${esc(l.intro)}</p></div>
- <div class="ac-card"><h3>Тәжірибе</h3><p class="ac-muted">Қызметтік жағдайда дұрыс шешімді таңда. Әр жауаптан кейін түсіндірме мен нұсқаулық тармағы көрсетіледі.</p><button class="ac-submit" id="pro-cases">5 жағдаятты бастау</button><p class="ac-muted">${done.caseDone?'Тәжірибе орындалған. Қайта орындауға болады.':''}</p></div>
- <div class="ac-card"><h3>Тексеру</h3><p class="ac-muted">10 сұрақ. Нәтижең сақталып, меңгеру мәртебесі есептеледі.</p><button class="ac-submit" id="pro-quiz">Тестті бастау</button><p class="ac-muted">${done.bestScore===undefined?'Әзірге тапсырылмаған':`Үздік нәтиже: ${done.bestScore}/10 · ${done.passed?'Меңгерілді':'Қайталау қажет'}`}</p></div>
- <div class="ac-foot">${esc(l.source)}<br>Практикалық жағдайлар — нұсқаулық талаптарын түсінуге арналған оқу жаттығулары.</div>`;
- root().querySelector('#pro-back').onclick=renderHome;
- root().querySelector('#pro-cases').onclick=()=>runSet('case');
- root().querySelector('#pro-quiz').onclick=()=>runSet('quiz');
+function renderLesson(id=currentLessonId){
+ currentLessonId=id;const l=lessons.find(x=>x.id===id)||lessons[0],d=state[l.id]||{};
+ root().innerHTML=`${header(l.title,`${lessons.indexOf(l)+1}-сабақ`)}<div class="ac-card"><h3>Мақсат</h3><p class="ac-muted">${esc(l.intro)}</p></div><div class="ac-card"><h3>Тәжірибе</h3><p class="ac-muted">Қызметтік жағдайда дұрыс шешімді таңда. Әр жауаптан кейін түсіндірме мен нұсқаулық тармағы көрсетіледі.</p><button class="ac-submit" id="pro-cases">5 жағдаятты бастау</button><p class="ac-muted">${d.caseDone?'Тәжірибе орындалған. Қайта орындауға болады.':''}</p></div><div class="ac-card"><h3>Тексеру</h3><p class="ac-muted">10 сұрақ. Нәтижең сақталып, меңгеру мәртебесі есептеледі.</p><button class="ac-submit" id="pro-quiz">Тестті бастау</button><p class="ac-muted">${d.bestScore===undefined?'Әзірге тапсырылмаған':`Үздік нәтиже: ${d.bestScore}/10 · ${d.passed?'Меңгерілді':'Қайталау қажет'}`}</p></div><div class="ac-foot">${esc(l.source)}<br>Практикалық жағдайлар — нұсқаулық талаптарын түсінуге арналған оқу жаттығулары.</div>`;
+ root().querySelector('#pro-back').onclick=renderHome;root().querySelector('#pro-cases').onclick=()=>runSet('case',l.id);root().querySelector('#pro-quiz').onclick=()=>runSet('quiz',l.id);
 }
 let session=null;
-function runSet(type){
- const l=lessons[0],items=type==='case'?l.cases:l.quiz;
+function runSet(type,id=currentLessonId){
+ currentLessonId=id;const l=lessons.find(x=>x.id===id)||lessons[0],items=type==='case'?l.cases:l.quiz;
  session={type,items,index:0,correct:0,selected:null,locked:false};
  showItem();
 }
@@ -64,7 +74,7 @@ function showItem(){
  <div class="ac-card"><div class="ac-question-count">${label} · ${x.index+1}</div><div class="ac-single-text">${esc(item.q)}</div></div>
  <div class="ac-answer-list">${item.a.map((a,i)=>`<button class="ac-answer" data-pro-choice="${i}">${esc(a)}</button>`).join('')}</div>
  <div class="ac-single-hint">Бір жауапты таңда.</div>`;
- root().querySelector('#pro-back').onclick=renderLesson;
+ root().querySelector('#pro-back').onclick=()=>renderLesson(currentLessonId);
  root().querySelectorAll('[data-pro-choice]').forEach(b=>b.onclick=()=>choose(+b.dataset.proChoice,b));
 }
 function choose(n,button){
@@ -79,13 +89,14 @@ function choose(n,button){
 }
 function result(){
  const x=session,score=x.correct,total=x.items.length;
- if(x.type==='case'){state[lessons[0].id]={...(state[lessons[0].id]||{}),caseDone:true,caseScore:score};}
- else {const old=state[lessons[0].id]||{},best=Math.max(Number(old.bestScore??-1),score);state[lessons[0].id]={...old,bestScore:best,passed:best>=8};}
+ const lesson=lessons.find(l=>l.id===currentLessonId)||lessons[0];
+ if(x.type==='case'){state[lesson.id]={...(state[lesson.id]||{}),caseDone:true,caseScore:score};}
+ else {const old=state[lesson.id]||{},best=Math.max(Number(old.bestScore??-1),score);state[lesson.id]={...old,bestScore:best,passed:best>=8};}
  write();
  root().innerHTML=`${header('Нәтиже',x.type==='case'?'Тәжірибе':'Тексеру')}<div class="ac-result"><div class="ac-score">${score}<small>/${total}</small></div><b>${Math.round(score/total*100)}% дұрыс жауап</b><p>${x.type==='quiz'?(score>=8?'Сабақ меңгерілді. Жарайсың!':'Меңгеру үшін кемінде 8 дұрыс жауап қажет. Қайталап көр.'):'Тәжірибе аяқталды. Түсіндірмелерді есте сақта.'}</p></div>
  <div class="ac-actions"><button class="ac-submit" id="pro-repeat">Қайта орындау</button><button class="ac-secondary" id="pro-lesson-home">Сабаққа оралу</button></div>`;
- root().querySelector('#pro-repeat').onclick=()=>runSet(x.type);
- root().querySelector('#pro-lesson-home').onclick=renderLesson;
+ root().querySelector('#pro-repeat').onclick=()=>runSet(x.type,currentLessonId);
+ root().querySelector('#pro-lesson-home').onclick=()=>renderLesson(currentLessonId);
 }
 window.__professionalInit=()=>{read();renderHome()};
 })();

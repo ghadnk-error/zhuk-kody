@@ -1,5 +1,5 @@
 /* Күзетші көмекшісі — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v21";
+const CACHE = "kuzetshi-v22";
 const FILES = [
   "./",
   "index.html",
