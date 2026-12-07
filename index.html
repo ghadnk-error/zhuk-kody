@@ -409,8 +409,17 @@ if (!standalone){
 window.addEventListener("appinstalled", () => { inst.hidden = true; });
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   const hadCtl = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtl && !window.__rl) { window.__rl = 1; location.reload(); } });
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadCtl && !window.__rl) { window.__rl = 1; location.reload(); }
+  });
+  const registerAndCheck = () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+    .then(reg => reg.update().catch(() => {}))
+    .catch(() => {});
+  window.addEventListener("load", registerAndCheck, { once: true });
+  window.addEventListener("online", registerAndCheck);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") registerAndCheck();
+  });
 }
 /*HOURS*/
 (function(){
