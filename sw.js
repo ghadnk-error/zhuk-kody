@@ -1,5 +1,5 @@
 /* Күзетші көмекшісі — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v31";
+const CACHE = "kuzetshi-v32";
 const FILES = [
   "./",
   "index.html",
@@ -11,6 +11,7 @@ const FILES = [
   "apple-touch-icon.png",
   "academy.js",
   "professional.js",
+  "push.js",
   "kuzetshi_academy_question_bank_v1.json"
 ];
 
@@ -76,4 +77,34 @@ self.addEventListener("fetch", event => {
       })
     )
   );
+});
+
+// ---- Push-хабарлама ----
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; }
+  catch (e) { d = { body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(d.title || "Күзетші көмекшісі", {
+    body: d.body || "",
+    icon: "icon-192.png",
+    tag: d.tag || "tabel",
+    renotify: true,
+    data: { url: d.url || "./#hours" }
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || "./#hours", self.registration.scope).href;
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of list) {
+      if ("focus" in c) {
+        await c.focus();
+        try { await c.navigate(url); } catch (e) {}
+        return;
+      }
+    }
+    return self.clients.openWindow(url);
+  })());
 });
