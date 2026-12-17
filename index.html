@@ -337,9 +337,10 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
 </section>
 <section id="v-calc" hidden>
 <div class="tb"><a class="bk" href="#home" aria-label="Артқа"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>Маршрут есептегіш</div>
+  <div class="cr" style="flex-wrap:wrap"><button type="button" data-ct="0" class="g" style="flex:1 1 45%">Алып жүру</button><button type="button" data-ct="1" class="g" style="flex:1 1 45%">Тастанды + алып жүру</button><button type="button" data-ct="2" class="g" style="flex:1 1 45%">Алып жүру + тастанды</button><button type="button" data-ct="3" class="g" style="flex:1 1 45%">Тастанды құрам</button></div>
   <div class="cb"><label>Маршрут ашылды (ауысым басталды)<input type="time" id="c-start"></label></div>
   <div id="c-legs"></div>
-  <div class="cr"><button id="c-add" type="button">+ Жол қосу</button><button id="c-del" type="button" class="g">− Соңғысын өшіру</button></div>
+  <div class="cr"><button id="c-add" type="button">+ Алып жүру қосу</button><button id="c-del" type="button" class="g">− Соңғысын өшіру</button></div>
     <div class="cb" id="c-res"></div>
 </section>
 <section id="v-academy" hidden>
@@ -615,40 +616,53 @@ if(document.body.dataset.view==='hours')window.__hoursInit();
 (function(){
 const $=id=>document.getElementById('c-'+id);
 const KEYS=[['q','Құрамды қабылдады'],['d','Құрам жүрді'],['a','Құрам жетті'],['h','Құрамды тапсырды']];
-const blank=()=>({q:'',d:'',a:'',h:'',e:false,rs:'',re:''});
+const blank=()=>({q:'',d:'',a:'',h:'',e:false,rs:'',re:'',pb:false,pa:false,ps:'',pe:''});
 const legs=[blank()];
 const P=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
 const F=m=>{m=Math.round(m);return Math.floor(m/60)+' сағ '+String(m%60).padStart(2,'0')+' мин'};
 const T=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const C=v=>Math.min(100,Math.max(0,+v||0))/100;
 const N=m=>(Math.round(m/60*100)/100).toString().replace('.',',');
+const CK=(i,k,v,n)=>`<label class="chk"><input type="checkbox" data-i="${i}" data-k="${k}" ${v?'checked':''}> ${n}</label>`;
+const TI=(i,k,v,n)=>`<label>${n}<input type="time" data-i="${i}" data-k="${k}" value="${v||''}"></label>`;
 const ov=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
 function renderLegs(){
-  $('legs').innerHTML=legs.map((l,i)=>(i?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
-  `<div class="cb"><h2>${i+1}-жол</h2><div class="cg">${KEYS.filter(([k])=>!l.e||k==='d'||k==='a').map(([k,n])=>`<label>${n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div><label class="chk"><input type="checkbox" data-i="${i}" data-k="e" ${l.e?'checked':''}> Резервпен жүрді (құрамсыз, бос)</label></div>`).join('');
+  $('legs').innerHTML=legs.map((l,i)=>(i&&!legs[i-1].e&&!l.e?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
+  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен (бос) бару не қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды (болса)')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
 }
 function calc(){
   const rk=.5,ek=.5;
   const ev=[$('start').value];
-  legs.forEach(l=>ev.push(l.e?l.d:l.q,l.d,l.a,l.e?l.a:l.h));
+  legs.forEach(l=>ev.push(l.e?l.d:l.q,l.o?l.h:l.d,l.o?l.h:l.a,l.e?l.a:l.h));
   if(ev.some(x=>!x)){$('res').innerHTML='<p class="cmu">Барлық уақытты толтырыңыз.</p>';return}
   const t=[];let prev=0;
-  ev.forEach((v,i)=>{let m=P(v);if(i>0)while(m<prev)m+=1440;t.push(m);prev=m});
+  ev.forEach((v,i)=>{let m=P(v);if(i>0){const L=legs[Math.floor((i-1)/4)],end=!L.e&&((L.pb&&(i-1)%4===1)||(L.pa&&(i-1)%4===3));while(m<prev||(end&&m===prev))m+=1440;}t.push(m);prev=m});
   const rows=[],warn=[];
   const S=(cat,name,a,b,f,note)=>{if(b>a)rows.push({cat,name,a,b,len:b-a,cnt:(b-a)*f,f,note:note||''})};
   legs.forEach((l,i)=>{
     const q=t[1+4*i],d=t[2+4*i],a=t[3+4*i],h=t[4+4*i];
     if(i>0){
       const hp=t[4*i];let rs=hp,re=hp;
-      if(l.rs&&l.re){rs=P(l.rs);while(rs<hp)rs+=1440;re=P(l.re);while(re<rs)re+=1440;
+      if(!legs[i-1].e&&!l.e&&l.rs&&l.re){rs=P(l.rs);while(rs<hp)rs+=1440;re=P(l.re);while(re<rs)re+=1440;
         if(rs>q||re>q){warn.push(`${i}-жол мен ${i+1}-жол арасындағы демалыс қабылдау уақытынан асып кетті, қысқартылды.`);rs=Math.min(rs,q);re=Math.min(re,q)}}
       S('guard','Тапсыру мен қабылдау арасы',hp,rs,1);
       S('rest','Демалыс',rs,re,rk,'× '+Math.round(rk*100)+'%');
       S('guard','Тапсыру мен қабылдау арасы',re,q,1);
     }
-    S('guard','Станциядағы күзет',i?q:t[0],d,1);
+    const from=rows.length,pb=!l.e&&l.pb,pa=!l.e&&l.pa;
+    S(pb?'pik':'guard',pb?'Пикет':'Станциядағы күзет',i?q:t[0],d,1);
     S(l.e?'res':'esc',l.e?'Резерв':'Алып жүру',d,a,l.e?ek:1,l.e?'× '+Math.round(ek*100)+'%':'');
-    S('guard','Станциядағы күзет',a,h,1);
+    S(pa?'pik':'guard',pa?'Пикет':'Станциядағы күзет',a,h,1);
+    if(!l.e&&l.ps&&l.pe){
+      const lo=i?q:t[0];let x=P(l.ps);while(x<lo)x+=1440;let y=P(l.pe);while(y<x)y+=1440;
+      let used=0;
+      rows.splice(from).forEach(r=>{
+        const u=Math.max(r.a,x),v=Math.min(r.b,y);
+        if(r.cat==='esc'||v<=u){rows.push(r);return}
+        used+=v-u;S(r.cat,r.name,r.a,u,1);S('rest','Демалыс',u,v,rk,'× 50%');S(r.cat,r.name,v,r.b,1);
+      });
+      if(used<y-x)warn.push(`${i+1}-жол: демалыстың бір бөлігі күзет/пикет уақытына сәйкес келмеді.`);
+    }
   });
   const sum=c=>rows.filter(r=>r.cat===c).reduce((s,r)=>s+r.cnt,0);
   const end=t[t.length-1],days=Math.ceil(end/1440)||1;
@@ -663,13 +677,13 @@ function calc(){
     dayTot.push(tot);dayNight.push(ng);
   }
   const night=dayNight.reduce((s,v)=>s+v,0),total=rows.reduce((s,r)=>s+r.cnt,0),span=end-t[0];
-  const cats=[['Демалыс','rest'],['Алып жүру','esc'],['Резерв','res'],['Станциядағы күзет','guard']];
+  const cats=[['Демалыс','rest'],['Алып жүру','esc'],['Резерв','res'],['Пикет','pik'],['Станциядағы күзет','guard']];
   $('res').innerHTML=`<div class="cmu">Есептелген жұмыс уақыты</div>
   <div class="cbig">${F(total)}</div>
   <div class="cmu">${N(total)} сағат · ауысым ұзақтығы ${F(span)}</div>
   <div class="cmu" style="margin-top:10px">Күндер бойынша (сағат/түнгі)</div>
   <div class="csp">${dayTot.map((v,k)=>N(v)+'/'+N(dayNight[k])).join('-')}</div>
-  ${span>1440?'<p class="cwn">Ауысым 24 сағаттан асты, уақыттарды тексеріңіз.</p>':''}
+  ${span>1440&&!legs.some(l=>l.pb||l.pa)?'<p class="cwn">Ауысым 24 сағаттан асты, уақыттарды тексеріңіз.</p>':''}
   ${warn.map(w=>`<p class="cwn">${w}</p>`).join('')}
   <div class="ct"><table>${cats.map(([n,c])=>`<tr><td>${n}</td><td>${F(sum(c))}</td></tr>`).join('')}<tr><th>Барлығы</th><th>${F(total)}</th></tr><tr><td>Түнгі сағат (22:00–06:00)</td><td>${F(night)}</td></tr></table></div>
   <div class="ct"><table><tr><th>Кезең</th><th>Уақыт</th><th>Ұзақ.</th><th>Есепке</th></tr>
@@ -679,10 +693,15 @@ $('legs').addEventListener('input',e=>{
   const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;
   legs[i][k]=k==='e'?e.target.checked:e.target.value;if(k==='e')renderLegs();calc();
 });
-$('start').addEventListener('change',()=>{legs.length=0;legs.push(blank());renderLegs();calc()});
+$('start').addEventListener('change',()=>{preset(cur)});
 $('add').onclick=()=>{legs.push(blank());renderLegs();calc()};
 $('del').onclick=()=>{if(legs.length>1){legs.pop();renderLegs();calc()}};
-renderLegs();calc();
+let cur=0;
+const SETS=[[{},{}],[{e:true},{pb:true}],[{pa:true},{e:true}],[{e:true},{o:true,pb:true},{e:true}]];
+function preset(n){cur=n;legs.length=0;SETS[n].forEach(o=>legs.push({...blank(),...o}));
+  document.querySelectorAll('[data-ct]').forEach(x=>x.className=+x.dataset.ct===n?'':'g');renderLegs();calc()}
+document.querySelectorAll('[data-ct]').forEach(x=>x.onclick=()=>preset(+x.dataset.ct));
+preset(0);
 })();
 /*ENDCALC*/
 /*HITS*/

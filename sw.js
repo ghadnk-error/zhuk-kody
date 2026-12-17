@@ -1,5 +1,5 @@
 /* Қалқан+ — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v34";
+const CACHE = "kuzetshi-v36";
 const FILES = [
   "./",
   "index.html",
