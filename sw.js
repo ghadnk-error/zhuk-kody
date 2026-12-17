@@ -1,14 +1,14 @@
-/* Күзетші көмекшісі — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v33";
+/* Қалқан+ — автоматты жаңарту және офлайн кэш */
+const CACHE = "kuzetshi-v34";
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-512.png",
-  "favicon-64.png",
-  "apple-touch-icon.png",
+  "icon-192-v2.png",
+  "icon-512-v2.png",
+  "icon-maskable-512-v2.png",
+  "favicon-64-v2.png",
+  "apple-touch-icon-v2.png",
   "academy.js",
   "professional.js",
   "push.js",
@@ -84,9 +84,9 @@ self.addEventListener("push", event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; }
   catch (e) { d = { body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(d.title || "Күзетші көмекшісі", {
+  event.waitUntil(self.registration.showNotification(d.title || "Қалқан+", {
     body: d.body || "",
-    icon: "icon-192.png",
+    icon: "icon-192-v2.png",
     tag: d.tag || "tabel",
     renotify: true,
     data: { url: d.url || "./#hours" }
