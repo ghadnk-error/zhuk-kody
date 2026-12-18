@@ -1,5 +1,5 @@
 /* Қалқан+ — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v41";
+const CACHE = "kuzetshi-v42";
 const FILES = [
   "./",
   "index.html",
@@ -46,15 +46,16 @@ self.addEventListener("fetch", event => {
   // Басты HTML әр ашылған сайын желіден тексеріледі;
   // интернет болмаса, соңғы сақталған нұсқа беріледі.
   if (request.mode === "navigate") {
+    const network = fetch(request, { cache: "no-store" });
+    event.waitUntil(
+      network.then(response => {
+        if (response && response.ok) {
+          return caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+        }
+      }).catch(error => console.warn("Navigation cache update failed:", error))
+    );
     event.respondWith(
-      fetch(request, { cache: "no-store" })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
+      network
         .catch(async () => {
           return (await caches.match(request)) ||
             (await caches.match("./")) ||
@@ -66,16 +67,23 @@ self.addEventListener("fetch", event => {
 
   // Қалған файлдар: кэштен бірден беріледі, фонда желіден жаңартылады
   // (stale-while-revalidate). Келесі ашқанда жаңа нұсқа қолданылады.
+  const network = fetch(request);
+  event.waitUntil(
+    network.then(response => {
+      if (response && response.ok) {
+        return caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+      }
+    }).catch(error => console.warn("Asset cache update failed:", error))
+  );
   event.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(request).then(cached => {
-        const network = fetch(request).then(response => {
-          if (response && response.ok) cache.put(request, response.clone());
-          return response;
-        }).catch(() => cached);
-        return cached || network;
+        return cached || network.catch(() => cached);
       })
-    )
+    ).catch(error => {
+      console.warn("Asset cache lookup failed:", error);
+      return network;
+    })
   );
 });
 
