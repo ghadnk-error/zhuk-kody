@@ -1,19 +1,6 @@
 /* Қалқан+ — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v38";
-const FILES = [
-  "./",
-  "index.html",
-  "manifest.webmanifest",
-  "icon-192-v2.png",
-  "icon-512-v2.png",
-  "icon-maskable-512-v2.png",
-  "favicon-64-v2.png",
-  "apple-touch-icon-v2.png",
-  "academy.js",
-  "professional.js",
-  "push.js",
-  "kuzetshi_academy_question_bank_v1.json"
-];
+const CACHE = "qlite-v6";
+const FILES = ["./", "index.html", "manifest.webmanifest", "academy.js", "professional.js", "kuzetshi_academy_question_bank_v1.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -28,7 +15,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("kuzetshi-") && key !== CACHE)
+        keys.filter(key => key.startsWith("qlite-") && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -79,32 +66,3 @@ self.addEventListener("fetch", event => {
   );
 });
 
-// ---- Push-хабарлама ----
-self.addEventListener("push", event => {
-  let d = {};
-  try { d = event.data ? event.data.json() : {}; }
-  catch (e) { d = { body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(d.title || "Қалқан+", {
-    body: d.body || "",
-    icon: "icon-192-v2.png",
-    tag: d.tag || "tabel",
-    renotify: true,
-    data: { url: d.url || "./#hours" }
-  }));
-});
-
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
-  const url = new URL((event.notification.data && event.notification.data.url) || "./#hours", self.registration.scope).href;
-  event.waitUntil((async () => {
-    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of list) {
-      if ("focus" in c) {
-        await c.focus();
-        try { await c.navigate(url); } catch (e) {}
-        return;
-      }
-    }
-    return self.clients.openWindow(url);
-  })());
-});
