@@ -365,8 +365,8 @@ function render(){
     return;
   }
   list.innerHTML = hits.map(([c,g,t]) =>
-    '<div class="card ' + (g ? "yes" : "no") + '"><h2>Код: ' + esc(c) + '</h2>' +
-    '<p><span class="cs ' + (g ? "y" : "n") + '">' + (g ? "КҮЗЕТТЕ БАР" : "КҮЗЕТТЕ ЖОҚ") + '</span></p>' +
+    '<div class="card ' + (g === 1 ? "yes" : "no") + '"><h2>Код: ' + esc(c) + '</h2>' +
+    '<p><span class="cs ' + (g === 1 ? "y" : "n") + '">' + (g === 1 ? "КҮЗЕТТЕ БАР" : "КҮЗЕТТЕ ЖОҚ") + '</span></p>' +
     '<p>Мәлімет: ' + esc(t) + '</p></div>').join("") +
     (all.length > hits.length ? '<div class="empty">Тағы ' + (all.length - hits.length) + ' нәтиже бар. Кодтың келесі цифрларын енгізіңіз.</div>' : "");
 }
@@ -409,21 +409,48 @@ function show(view){
   if (window.__hit && view !== "calc") window.__hit(view);
   window.scrollTo(0,0);
 }
-function route(){ const h = location.hash.slice(1); show(h === "calc" && vipOn ? "calc" : (h === "wagons" || h === "stations" || h === "hours" || h === "academy") ? h : "home"); }
-window.addEventListener("hashchange", route);
-if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+const initialHash = location.hash.slice(1);
+function route(hash = location.hash.slice(1)){ const h = hash; show(h === "calc" && vipOn ? "calc" : (h === "wagons" || h === "stations" || h === "hours" || h === "academy") ? h : "home"); }
+window.addEventListener("hashchange", () => route());
+if (initialHash) history.replaceState(null, "", location.pathname + location.search);
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (hiddenAt && Date.now() - hiddenAt > 120000 && document.body.dataset.view !== "home") { history.replaceState(null, "", location.pathname + location.search); show("home"); }
 });
-route();
+route(initialHash);
 /*CATALOG*/
 const CAT_API = "https://saghat-api.g-had-nk.workers.dev";
 let catState = "loading", catLast = 0;
 function catRead(k){ try { return JSON.parse(localStorage.getItem("cat_" + k) || "null"); } catch(e){ return null; } }
 function catWrite(k, o){ try { localStorage.setItem("cat_" + k, JSON.stringify(o)); } catch(e){} }
-function catApply(k, rows){ if (k === "cargo") DATA = rows; else { ST = rows; STL = rows.map(r => String(r[0]).toLowerCase()); } }
+function catNormalize(k, rows){
+  if (!Array.isArray(rows)) throw new Error("Invalid catalog rows");
+  const codes = new Set();
+  return rows.map(row => {
+    if (!Array.isArray(row)) throw new Error("Invalid catalog row");
+    const codeValue = k === "cargo" ? row[0] : row[1];
+    if ((typeof codeValue !== "string" && typeof codeValue !== "number") ||
+        (typeof codeValue === "number" && !Number.isFinite(codeValue))) throw new Error("Invalid catalog code");
+    const code = String(codeValue).trim();
+    if (!code || codes.has(code)) throw new Error("Missing or duplicate catalog code");
+    codes.add(code);
+    if (k === "cargo") {
+      if (row.length < 3 || typeof row[2] !== "string" || !row[2].trim()) throw new Error("Invalid cargo row");
+      const status = row[1] === 1 || row[1] === "1" ? 1 : row[1] === 0 || row[1] === "0" ? 0 : null;
+      if (status === null) throw new Error("Invalid cargo status");
+      return [code, status, row[2].trim()];
+    }
+    if (typeof row[0] !== "string" || !row[0].trim()) throw new Error("Invalid station row");
+    return [row[0].trim(), code];
+  });
+}
+function catApply(k, rows){
+  const normalized = catNormalize(k, rows);
+  if (k === "cargo") DATA = normalized;
+  else { ST = normalized; STL = normalized.map(r => r[0].toLowerCase()); }
+  return normalized;
+}
 function catMsg(){ return catState === "loading" ? '<div class="empty">Деректер жүктелуде…</div>' : '<div class="empty">Деректерді жүктеу мүмкін болмады.<br>Интернетті тексеріп, <button id="catRetry" type="button">қайталаңыз</button></div>'; }
 function catRefresh(){
   if (q.value) render(); else if (!DATA.length) list.innerHTML = catMsg();
@@ -437,7 +464,7 @@ async function catSync(force){
       if (!v[k]) continue;
       const c = catRead(k); if (c && c.ver === v[k].ver && (k === "cargo" ? DATA : ST).length) continue;
       const r = await fetch(CAT_API + "/api/catalog?k=" + k); if (!r.ok) throw new Error(k); const j = await r.json();
-      catWrite(k, j); catApply(k, j.rows);
+      const rows = catApply(k, j && j.rows); catWrite(k, {...j, rows});
     }
     catState = (DATA.length && ST.length) ? "ok" : "error";
   } catch(e){ catState = (DATA.length && ST.length) ? "ok" : "error"; }
@@ -445,7 +472,8 @@ async function catSync(force){
 }
 (function(){
   const c1 = catRead("cargo"), c2 = catRead("stations");
-  if (c1 && c1.rows) catApply("cargo", c1.rows); if (c2 && c2.rows) catApply("stations", c2.rows);
+  try { if (c1) catApply("cargo", c1.rows); } catch(e){}
+  try { if (c2) catApply("stations", c2.rows); } catch(e){}
   catState = (DATA.length && ST.length) ? "ok" : "loading"; catRefresh(); catSync(true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) catSync(false); });
   document.addEventListener("click", e => { if (e.target && e.target.id === "catRetry") { catState = "loading"; catRefresh(); catSync(true); } });
