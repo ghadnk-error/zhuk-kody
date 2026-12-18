@@ -340,7 +340,7 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
   <div class="cr" style="flex-wrap:wrap"><button type="button" data-ct="0" class="g" style="flex:1 1 45%">Алып жүру</button><button type="button" data-ct="1" class="g" style="flex:1 1 45%">Тастанды + алып жүру</button><button type="button" data-ct="2" class="g" style="flex:1 1 45%">Алып жүру + тастанды</button><button type="button" data-ct="3" class="g" style="flex:1 1 45%">Тастанды құрам</button></div>
   <div class="cb"><label>Маршрут ашылды (ауысым басталды)<input type="time" id="c-start"></label></div>
   <div id="c-legs"></div>
-  <div class="cr"><button id="c-add" type="button">+ Алып жүру қосу</button><button id="c-del" type="button" class="g">− Соңғысын өшіру</button></div>
+  <div class="cr"><button id="c-add" type="button">+ Алып жүру қосу</button><button id="c-addr" type="button">+ Резервпен қайту қосу</button><button id="c-del" type="button" class="g">− Соңғысын өшіру</button></div>
     <div class="cb" id="c-res"></div>
 </section>
 <section id="v-academy" hidden>
@@ -626,11 +626,20 @@ const N=m=>(Math.round(m/60*100)/100).toString().replace('.',',');
 const CK=(i,k,v,n)=>`<label class="chk"><input type="checkbox" data-i="${i}" data-k="${k}" ${v?'checked':''}> ${n}</label>`;
 const TI=(i,k,v,n)=>`<label>${n}<input type="time" data-i="${i}" data-k="${k}" value="${v||''}"></label>`;
 const ov=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
-function renderLegs(){
+function vis(){const last=legs[legs.length-1],end=!!last.e;
+  $('add').style.display=$('addr').style.display=end?'none':'';$('del').style.display=legs.length>1?'':'none';
+  $('del').style.flex=end?'1 1 100%':'1 1 100%'}
+function renderLegs(){renderLegs0();vis()}
+function renderLegs0(){
   $('legs').innerHTML=legs.map((l,i)=>(i&&!legs[i-1].e&&!l.e?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
-  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен (бос) бару не қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды (болса)')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
+  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды (болса)')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
 }
 function calc(){
+  const all=legs.slice(),need=l=>(l.e?['d','a']:['q','d','a','h']).some(k=>l[k]);
+  legs.splice(0,legs.length,...all.filter((l,i)=>i===0||need(l)));
+  try{calc0()}finally{legs.splice(0,legs.length,...all)}
+}
+function calc0(){
   const rk=.5,ek=.5;
   const ev=[$('start').value];
   legs.forEach(l=>ev.push(l.e?l.d:l.q,l.o?l.h:l.d,l.o?l.h:l.a,l.e?l.a:l.h));
@@ -693,13 +702,17 @@ $('legs').addEventListener('input',e=>{
   const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;
   legs[i][k]=k==='e'?e.target.checked:e.target.value;if(k==='e')renderLegs();calc();
 });
-$('start').addEventListener('change',()=>{preset(cur)});
+$('start').addEventListener('change',calc);
+
+
+
 $('add').onclick=()=>{legs.push(blank());renderLegs();calc()};
+$('addr').onclick=()=>{legs.push({...blank(),e:true});renderLegs();calc()};
 $('del').onclick=()=>{if(legs.length>1){legs.pop();renderLegs();calc()}};
 let cur=0;
-const SETS=[[{},{}],[{e:true},{pb:true}],[{pa:true},{e:true}],[{e:true},{o:true,pb:true},{e:true}]];
+const SETS=[[{},{}],[{e:true},{pb:true}],[{pa:true}],[{e:true},{o:true,pb:true},{e:true}]];
 function preset(n){cur=n;legs.length=0;SETS[n].forEach(o=>legs.push({...blank(),...o}));
-  document.querySelectorAll('[data-ct]').forEach(x=>x.className=+x.dataset.ct===n?'':'g');renderLegs();calc()}
+  document.querySelectorAll('[data-ct]').forEach(x=>x.className=+x.dataset.t===n?'':'g');renderLegs();calc()}
 document.querySelectorAll('[data-ct]').forEach(x=>x.onclick=()=>preset(+x.dataset.ct));
 preset(0);
 })();
