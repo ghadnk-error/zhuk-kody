@@ -340,7 +340,7 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
   <div class="cr" style="flex-wrap:wrap"><button type="button" data-ct="0" class="g" style="flex:1 1 45%">Алып жүру</button><button type="button" data-ct="1" class="g" style="flex:1 1 45%">Тастанды + алып жүру</button><button type="button" data-ct="2" class="g" style="flex:1 1 45%">Алып жүру + тастанды</button><button type="button" data-ct="3" class="g" style="flex:1 1 45%">Тастанды құрам</button></div>
   <div class="cb"><label>Маршрут ашылды (ауысым басталды)<input type="time" id="c-start"></label></div>
   <div id="c-legs"></div>
-  <div class="cr"><button id="c-add" type="button">+ Алып жүру қосу</button><button id="c-addr" type="button">+ Резервпен қайту қосу</button><button id="c-del" type="button" class="g">− Соңғысын өшіру</button></div>
+  <div class="cr" style="flex-wrap:wrap"><button id="c-add" type="button" style="flex:1 1 45%">+ Алып жүру қосу</button><button id="c-addr" type="button" style="flex:1 1 45%">+ Резервпен қайту қосу</button><button id="c-del" type="button" style="flex:1 1 100%" class="g">− Соңғысын өшіру</button></div>
     <div class="cb" id="c-res"></div>
 </section>
 <section id="v-academy" hidden>
@@ -627,8 +627,7 @@ const CK=(i,k,v,n)=>`<label class="chk"><input type="checkbox" data-i="${i}" dat
 const TI=(i,k,v,n)=>`<label>${n}<input type="time" data-i="${i}" data-k="${k}" value="${v||''}"></label>`;
 const ov=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
 function vis(){const last=legs[legs.length-1],end=!!last.e;
-  $('add').style.display=$('addr').style.display=end?'none':'';$('del').style.display=legs.length>1?'':'none';
-  $('del').style.flex=end?'1 1 100%':'1 1 100%'}
+  $('add').style.display=$('addr').style.display=end?'none':'';$('del').style.display=legs.length>1?'':'none';}
 function renderLegs(){renderLegs0();vis()}
 function renderLegs0(){
   $('legs').innerHTML=legs.map((l,i)=>(i&&!legs[i-1].e&&!l.e?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
