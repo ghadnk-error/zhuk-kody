@@ -631,7 +631,7 @@ function vis(){const last=legs[legs.length-1],end=!!last.e;
 function renderLegs(){renderLegs0();vis()}
 function renderLegs0(){
   $('legs').innerHTML=legs.map((l,i)=>(i&&!legs[i-1].e&&!l.e?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
-  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды (болса)')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
+  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${CK(i,'e',l.e,'Резервпен жүрді (құрамсыз, бос)')}${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
 }
 function calc(){
   const all=legs.slice(),need=l=>(l.e?['d','a']:['q','d','a','h']).some(k=>l[k]);
@@ -711,7 +711,7 @@ $('del').onclick=()=>{if(legs.length>1){legs.pop();renderLegs();calc()}};
 let cur=0;
 const SETS=[[{},{}],[{e:true},{pb:true}],[{pa:true}],[{e:true},{o:true,pb:true},{e:true}]];
 function preset(n){cur=n;legs.length=0;SETS[n].forEach(o=>legs.push({...blank(),...o}));
-  document.querySelectorAll('[data-ct]').forEach(x=>x.className=+x.dataset.t===n?'':'g');renderLegs();calc()}
+  document.querySelectorAll('[data-ct]').forEach(x=>x.className=+x.dataset.ct===n?'':'g');renderLegs();calc()}
 document.querySelectorAll('[data-ct]').forEach(x=>x.onclick=()=>preset(+x.dataset.ct));
 preset(0);
 })();
