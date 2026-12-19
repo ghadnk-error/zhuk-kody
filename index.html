@@ -427,23 +427,26 @@ function catWrite(k, o){ try { localStorage.setItem("cat_" + k, JSON.stringify(o
 function catNormalize(k, rows){
   if (!Array.isArray(rows)) throw new Error("Invalid catalog rows");
   const codes = new Set();
-  return rows.map(row => {
-    if (!Array.isArray(row)) throw new Error("Invalid catalog row");
+  const normalized = [];
+  for (const row of rows) {
+    if (!Array.isArray(row)) continue;
     const codeValue = k === "cargo" ? row[0] : row[1];
     if ((typeof codeValue !== "string" && typeof codeValue !== "number") ||
-        (typeof codeValue === "number" && !Number.isFinite(codeValue))) throw new Error("Invalid catalog code");
+        (typeof codeValue === "number" && !Number.isFinite(codeValue))) continue;
     const code = String(codeValue).trim();
-    if (!code || codes.has(code)) throw new Error("Missing or duplicate catalog code");
-    codes.add(code);
+    if (!code) continue;
     if (k === "cargo") {
-      if (row.length < 3 || typeof row[2] !== "string" || !row[2].trim()) throw new Error("Invalid cargo row");
+      if (row.length < 3 || typeof row[2] !== "string" || !row[2].trim()) continue;
       const status = row[1] === 1 || row[1] === "1" ? 1 : row[1] === 0 || row[1] === "0" ? 0 : null;
-      if (status === null) throw new Error("Invalid cargo status");
-      return [code, status, row[2].trim()];
+      if (status === null || codes.has(code)) continue;
+      codes.add(code);
+      normalized.push([code, status, row[2].trim()]);
+      continue;
     }
-    if (typeof row[0] !== "string" || !row[0].trim()) throw new Error("Invalid station row");
-    return [row[0].trim(), code];
-  });
+    if (typeof row[0] !== "string" || !row[0].trim()) continue;
+    normalized.push([row[0].trim(), code]);
+  }
+  return normalized;
 }
 function catApply(k, rows){
   const normalized = catNormalize(k, rows);
@@ -456,6 +459,10 @@ function catRefresh(){
   if (q.value) render(); else if (!DATA.length) list.innerHTML = catMsg();
   if (q2.value.trim()) render2(); else if (!ST.length) list2.innerHTML = catMsg();
 }
+function catFallback(k){
+  const cached = catRead(k);
+  if (cached) try { catApply(k, cached.rows); } catch(e){}
+}
 async function catSync(force){
   const n = Date.now(); if (!force && n - catLast < 180000) return; catLast = n;
   try {
@@ -463,11 +470,18 @@ async function catSync(force){
     for (const k of ["cargo", "stations"]) {
       if (!v[k]) continue;
       const c = catRead(k); if (c && c.ver === v[k].ver && (k === "cargo" ? DATA : ST).length) continue;
-      const r = await fetch(CAT_API + "/api/catalog?k=" + k); if (!r.ok) throw new Error(k); const j = await r.json();
-      const rows = catApply(k, j && j.rows); catWrite(k, {...j, rows});
+      try {
+        const r = await fetch(CAT_API + "/api/catalog?k=" + k); if (!r.ok) throw new Error(k); const j = await r.json();
+        const rows = catApply(k, j && j.rows);
+        if (!rows.length && c && Array.isArray(c.rows)) catFallback(k);
+        else catWrite(k, {...j, rows});
+      } catch(e){ catFallback(k); }
     }
     catState = (DATA.length && ST.length) ? "ok" : "error";
-  } catch(e){ catState = (DATA.length && ST.length) ? "ok" : "error"; }
+  } catch(e){
+    catFallback("cargo"); catFallback("stations");
+    catState = (DATA.length && ST.length) ? "ok" : "error";
+  }
   catRefresh();
 }
 (function(){
