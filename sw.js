@@ -1,5 +1,5 @@
 /* Қалқан+ — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v43";
+const CACHE = "kuzetshi-v44";
 const FILES = [
   "./",
   "index.html",
@@ -50,7 +50,8 @@ self.addEventListener("fetch", event => {
     event.waitUntil(
       network.then(response => {
         if (response && response.ok) {
-          return caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+          const copy = response.clone();
+          return caches.open(CACHE).then(cache => cache.put(request, copy));
         }
       }).catch(error => console.warn("Navigation cache update failed:", error))
     );
@@ -71,7 +72,8 @@ self.addEventListener("fetch", event => {
   event.waitUntil(
     network.then(response => {
       if (response && response.ok) {
-        return caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+        const copy = response.clone();
+        return caches.open(CACHE).then(cache => cache.put(request, copy));
       }
     }).catch(error => console.warn("Asset cache update failed:", error))
   );
