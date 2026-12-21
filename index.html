@@ -817,5 +817,56 @@ preset(0);
   });
 })();
 </script>
+<style>
+.field .clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:var(--hl2);color:var(--ink);font-size:18px;cursor:pointer}
+.field .clr[hidden]{display:none}
+#rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:13px;color:var(--muted)}
+#rec:empty{display:none}
+#rec span{width:100%}
+#rec button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--st);color:var(--ink);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+button,.bk,#bnav a{transition:scale .1s}
+button:active,.bk:active,#bnav a:active{scale:.95}
+</style>
+<script>
+/* ✕ батырмасы, соңғы 5 код, жоғарғы жолақ түсі */
+(function(){
+  ["q","q2"].forEach(function(id){
+    var inp=document.getElementById(id), b=document.createElement("button");
+    b.type="button"; b.className="clr"; b.textContent="✕"; b.setAttribute("aria-label","Өрісті тазалау"); b.hidden=!inp.value;
+    inp.parentNode.appendChild(b);
+    inp.addEventListener("input",function(){ b.hidden=!inp.value; });
+    b.addEventListener("click",function(){ inp.value=""; inp.dispatchEvent(new Event("input")); inp.focus(); });
+  });
+  var inp=document.getElementById("q"), box=document.createElement("div"), rec=[];
+  box.id="rec"; inp.parentNode.after(box);
+  try{ rec=JSON.parse(localStorage.getItem("recent_codes")||"[]").filter(function(c){return /^\d{5}$/.test(c);}).slice(0,5); }catch(e){ rec=[]; }
+  function draw(){
+    box.textContent=""; if(!rec.length) return;
+    var t=document.createElement("span"); t.textContent="Соңғы тексерілген кодтар"; box.appendChild(t);
+    rec.forEach(function(c){
+      var b=document.createElement("button"); b.type="button"; b.textContent=c;
+      b.addEventListener("click",function(){ inp.value=c; inp.dispatchEvent(new Event("input")); });
+      box.appendChild(b);
+    });
+  }
+  inp.addEventListener("input",function(){
+    var v=inp.value;
+    if(v.length!==5||!DATA.some(function(r){return r[0]===v;})) return;
+    rec=[v].concat(rec.filter(function(c){return c!==v;})).slice(0,5);
+    try{ localStorage.setItem("recent_codes",JSON.stringify(rec)); }catch(e){}
+    draw();
+  });
+  draw();
+  var meta=document.querySelector('meta[name="theme-color"]');
+  function bar(){
+    if(!meta) return;
+    var v=document.body.dataset.view;
+    meta.content=v==="home"?"#0B1B3D":getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  }
+  new MutationObserver(bar).observe(document.body,{attributes:true,attributeFilter:["data-view"]});
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",bar);
+  bar();
+})();
+</script>
 </body>
 </html>
