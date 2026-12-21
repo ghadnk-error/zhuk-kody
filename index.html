@@ -302,22 +302,18 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
 </head>
 <body>
 <style>
-.spl{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4F6F9;color:#0B1B3D;animation:spl-out .2s .85s forwards}
-.spl svg{width:min(62vw,280px);overflow:visible}
-.spl .hand{stroke:#B8901F}
-.spl-t{margin-top:18px;font-size:30px;font-weight:700;animation:spl-fade .25s .45s both}
-.spl-t span{color:#B8901F}
-.spl .lp{animation:spl-in .4s cubic-bezier(.2,.8,.2,1) both;transform-origin:200px 200px}
-.spl .l1{--x:-160px;--y:0px}.spl .l2{--x:160px;--y:0px;animation-delay:.04s}.spl .l3{--x:0px;--y:-180px;animation-delay:.12s}.spl .l4{--x:0px;--y:180px;animation-delay:.2s}.spl .l5{--x:0px;--y:0px;animation-delay:.35s}
-@keyframes spl-in{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}}
+.spl{position:fixed;inset:0;z-index:999;background:#0B1B3D;color:#D4AF37;animation:spl-out .2s .9s forwards}
+.spl svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(31vw,160px);overflow:visible}
+.spl .hand{stroke:#fff}
+.spl-t{position:absolute;left:0;right:0;top:calc(50% + min(22vw,115px));text-align:center;color:#fff;font-size:30px;font-weight:700;animation:spl-fade .35s .2s both}
+.spl-t span{color:#D4AF37}
 @keyframes spl-fade{from{opacity:0}}
 @keyframes spl-out{to{opacity:0;visibility:hidden}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .spl{background:#0B1B3D;color:#D4AF37}:root:not([data-theme="light"]) .spl .hand{stroke:#fff}:root:not([data-theme="light"]) .spl-t{color:#fff}:root:not([data-theme="light"]) .spl-t span{color:#D4AF37}}
 @media (prefers-reduced-motion:reduce){.spl{display:none}}
 .ttl0 .logo{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:46px;height:52px;color:#D4AF37}
 .ttl0 .logo .hand{stroke:#fff}
 </style>
-<div class="spl" aria-hidden="true"><svg class="" viewBox="70 50 260 300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path class="lp l1" d="M200 62 L92 104 V196 C92 265 135 310 200 340"/><path class="lp l2" d="M200 62 L308 104 V196 C308 265 265 310 200 340"/><g class="lp l3"><g fill="currentColor" stroke="none"><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(0 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(36 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(72 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(108 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(144 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(180 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(216 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(252 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(288 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(324 200 190)"/></g><circle cx="200" cy="190" r="48" stroke-width="14"/><path class="hand" d="M200 162 V190 L220 208"/></g><path class="lp l4" d="M175 254 L148 298 M225 254 L252 298 M168 268 H232 M158 284 H242"/><g class="lp l5" fill="currentColor" stroke="none"><circle cx="168" cy="242" r="6"/><circle cx="232" cy="242" r="6"/></g></svg><div class="spl-t">Қалқан<span>+</span></div></div>
+<div class="spl" aria-hidden="true"><svg class="" viewBox="70 50 260 300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path class="lp l1" d="M200 62 L92 104 V196 C92 265 135 310 200 340"/><path class="lp l2" d="M200 62 L308 104 V196 C308 265 265 310 200 340"/><g class="lp l3"><g fill="currentColor" stroke="none"><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(0 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(36 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(72 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(108 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(144 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(180 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(216 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(252 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(288 200 190)"/><rect x="193" y="126" width="14" height="18" rx="3" transform="rotate(324 200 190)"/></g><circle cx="200" cy="190" r="48" stroke-width="14"/><path class="hand" d="M200 162 V190 L220 208"><animateTransform attributeName="transform" type="rotate" from="0 200 190" to="360 200 190" dur="0.7s" begin="0.1s"/></path></g><path class="lp l4" d="M175 254 L148 298 M225 254 L252 298 M168 268 H232 M158 284 H242"/><g class="lp l5" fill="currentColor" stroke="none"><circle cx="168" cy="242" r="6"/><circle cx="232" cy="242" r="6"/></g></svg><div class="spl-t">Қалқан<span>+</span></div></div>
 
 <main>
 <div id="inst" class="inst" hidden><button id="ib" type="button">Басты экранға қосу</button><p id="ih" hidden></p></div>
