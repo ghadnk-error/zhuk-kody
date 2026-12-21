@@ -302,13 +302,13 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
 </head>
 <body>
 <style>
-.spl{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4F6F9;color:#0B1B3D;animation:spl-out .3s 1.5s forwards}
+.spl{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F4F6F9;color:#0B1B3D;animation:spl-out .2s .85s forwards}
 .spl svg{width:min(62vw,280px);overflow:visible}
 .spl .hand{stroke:#B8901F}
-.spl-t{margin-top:18px;font-size:30px;font-weight:700;animation:spl-fade .4s .9s both}
+.spl-t{margin-top:18px;font-size:30px;font-weight:700;animation:spl-fade .25s .45s both}
 .spl-t span{color:#B8901F}
-.spl .lp{animation:spl-in .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:200px 200px}
-.spl .l1{--x:-160px;--y:0px}.spl .l2{--x:160px;--y:0px;animation-delay:.08s}.spl .l3{--x:0px;--y:-180px;animation-delay:.25s}.spl .l4{--x:0px;--y:180px;animation-delay:.4s}.spl .l5{--x:0px;--y:0px;animation-delay:.65s}
+.spl .lp{animation:spl-in .4s cubic-bezier(.2,.8,.2,1) both;transform-origin:200px 200px}
+.spl .l1{--x:-160px;--y:0px}.spl .l2{--x:160px;--y:0px;animation-delay:.04s}.spl .l3{--x:0px;--y:-180px;animation-delay:.12s}.spl .l4{--x:0px;--y:180px;animation-delay:.2s}.spl .l5{--x:0px;--y:0px;animation-delay:.35s}
 @keyframes spl-in{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.6)}}
 @keyframes spl-fade{from{opacity:0}}
 @keyframes spl-out{to{opacity:0;visibility:hidden}}
