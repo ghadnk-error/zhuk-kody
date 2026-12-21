@@ -1,12 +1,12 @@
 /* Қалқан+ — автоматты жаңарту және офлайн кэш */
-const CACHE = "kuzetshi-v46";
+const CACHE = "kuzetshi-v47";
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "icon-192-v2.png",
-  "icon-512-v2.png",
-  "icon-maskable-512-v2.png",
+  "icon-512-v3.png",
+  "icon-maskable-512-v3.png",
   "favicon-64-v2.png",
   "apple-touch-icon-v2.png",
   "academy.js",
