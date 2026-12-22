@@ -401,7 +401,8 @@ q2.addEventListener("input", render2);
 const V = {home:document.getElementById("v-home"), wagons:document.getElementById("v-wagons"), stations:document.getElementById("v-stations"), hours:document.getElementById("v-hours"), calc:document.getElementById("v-calc"), academy:document.getElementById("v-academy")};
 const tC = document.getElementById("t-calc"), hg = document.getElementById("home-g");
 let vipOn = false; try { vipOn = localStorage.getItem("sg_vip") === "1"; } catch(e){}
-function vipUi(){ tC.hidden = !vipOn; hg.dataset.vip = vipOn ? "1" : "0"; }
+const CALC_ON = false; // есептегіш уақытша өшірулі (қайта қосу: true)
+function vipUi(){ const c = CALC_ON && vipOn; tC.hidden = !c; hg.dataset.vip = c ? "1" : "0"; }
 vipUi();
 function setVip(on){ vipOn = !!on; vipUi(); try { vipOn ? localStorage.setItem("sg_vip","1") : localStorage.removeItem("sg_vip"); } catch(e){} if (!vipOn && document.body.dataset.view === "calc") location.hash = "home"; }
 window.__setVip = setVip;
@@ -414,7 +415,7 @@ function show(view){
   window.scrollTo(0,0);
 }
 const initialHash = location.hash.slice(1);
-function route(hash = location.hash.slice(1)){ const h = hash; show(h === "calc" && vipOn ? "calc" : (h === "wagons" || h === "stations" || h === "hours" || h === "academy") ? h : "home"); }
+function route(hash = location.hash.slice(1)){ const h = hash; show(h === "calc" && CALC_ON && vipOn ? "calc" : (h === "wagons" || h === "stations" || h === "hours" || h === "academy") ? h : "home"); }
 window.addEventListener("hashchange", () => route());
 if (initialHash) history.replaceState(null, "", location.pathname + location.search);
 let hiddenAt = 0;
