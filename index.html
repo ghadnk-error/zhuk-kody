@@ -598,7 +598,7 @@ async function start(){
 const notes=c=>(c.e8?`<div class="note">8 сағаттық график${c.s8>0?` (${c.s8+1}-күннен)`:''}: күніне 8 сағат, 5 сағаттық күн есептелмейді.</div>`:'')+(c.st?`<div class="note">Жаңа күзетші: норма ${c.st+1}-күннен бастап есептелген.</div>`:'');
 function curHtml(c){
   const R=x=>c.norm>0?Math.min(100,x/c.norm*100):(x>0?100:0);
-  const cells=c.cal.map((raw,i)=>{const t=typeof raw==='string'?raw:(i>=c.last?'':(raw>0?fmt(raw):'–'));return`<div class="d${i>=c.last?' p':''}${t==='–'?' z':''}"><span>${i+1}</span>${esc(t)}</div>`}).join('');
+  const cells=c.cal.map((raw,i)=>{const pv=c.pj&&c.pj[i-c.last];const t=typeof raw==='string'?raw:(i>=c.last?(pv>0?fmt(pv):''):(raw>0?fmt(raw):'–'));return`<div class="d${i>=c.last?' p':''}${t==='–'?' z':''}"><span>${i+1}</span>${esc(t)}</div>`}).join('');
   return`<div class="card">
   <div class="row"><span>Айлық норма</span><b>${fmt(c.norm)} сағ</b></div>${notes(c)}
   <div class="row"><span>${c.last}-күнге дейін істелген</span><b>${fmt(c.worked)} сағ</b></div>
@@ -606,6 +606,8 @@ function curHtml(c){
   ${c.crW?`<div class="row"><span>Оның ішінде: Г, ОС, К күндері</span><span>+${fmt(c.crW)} сағ</span></div>`:''}
   <div class="row"><span>Оның ішінде: алдыңғы айдан ауысқан</span><span>${c.f>0?'+':''}${fmt(c.f)} сағ</span></div>
   <div class="row"><span>Нормаға дейін қалды</span><b class="${c.left>0?'rd':'pos'}">${fmt(c.left)} сағ</b></div>
+  <div class="row"><span>Ай соңына болжамды сағат</span><b>${fmt(c.proj)} сағ</b></div>
+  <div class="row"><span>Болжам мен норма айырмасы</span><b class="${c.dproj>=0?'pos':'neg'}">${sgn(c.dproj)} сағ</b></div>
   <div class="row"><span>Түнгі сағат: ${c.last}-күнге дейін</span><b>${fmt(c.nw)} сағ</b></div>
   <div class="row"><span>Түнгі сағат: ай соңына болжам</span><b>${fmt(c.np)} сағ</b></div>
   <div class="row"><span>Мейрам күндері істелген</span><b>${fmt(c.h)} сағ</b></div>
@@ -929,6 +931,43 @@ button:active,.bk:active,#bnav a:active{scale:.95}
   new MutationObserver(bar).observe(document.body,{attributes:true,attributeFilter:["data-view"]});
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",bar);
   bar();
+})();
+</script>
+<style>
+#bnav a,.tile{position:relative}
+#bnav a.newh::after,.tile.newh::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#E53935;border:2px solid var(--st)}
+#bnav a.newh::after{top:4px;right:calc(50% - 20px)}
+.tile.newh::after{top:14px;right:14px}
+</style>
+<script>
+/* сағат өзгерсе, «Сағат» батырмасында қызыл белгі */
+(function(){
+  const API='https://saghat-api.g-had-nk.workers.dev';let busy=false;
+  const dot=on=>document.querySelectorAll('a[href="#hours"]').forEach(a=>a.classList.toggle('newh',!!on));
+  const read=()=>{try{return JSON.parse(localStorage.getItem('sg_seen'))}catch(e){return null}};
+  const write=o=>{try{localStorage.setItem('sg_seen',JSON.stringify(o))}catch(e){}};
+  async function check(){
+    let tok='';try{tok=localStorage.getItem('sg_tok')||''}catch(e){}
+    if(!tok){dot(false);return}
+    let o=read();const see=()=>document.body.dataset.view==='hours';
+    if(o&&see()&&o.dot){o.dot=false;write(o)}
+    dot(o&&o.dot);
+    if(busy||document.hidden)return;busy=true;
+    try{
+      const get=async p=>{const r=await fetch(API+p,{headers:{authorization:'Bearer '+tok}});return r.ok?r.json():null};
+      const v=await get('/api/ver');
+      if(!v||(o&&o.tok===tok.slice(0,8)&&o.v===v.v))return;
+      const m=await get('/api/me');          // тек табель жаңарғанда сұралады
+      if(!m||!m.card)return;
+      const sig=JSON.stringify([m.ym,m.card.worked,m.card.cal]);
+      const same=o&&o.tab===m.tab;
+      o={tok:tok.slice(0,8),tab:m.tab,v:v.v,sig,dot:!see()&&!!same&&(o.dot||o.sig!==sig)};
+      write(o);dot(o.dot);
+    }catch(e){}finally{busy=false}
+  }
+  window.addEventListener('hashchange',check);
+  document.addEventListener('visibilitychange',check);
+  setInterval(check,60000);check();
 })();
 </script>
 </body>
