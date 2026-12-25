@@ -80,7 +80,16 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 #v-hours td.b,#v-hours th.b{background:rgba(70,160,220,.30)}#v-hours td.r,#v-hours th.r{background:rgba(225,60,45,.34)}#v-hours td.g,#v-hours th.g{background:rgba(135,175,60,.36)}
 #v-hours tr.me td:first-child{text-decoration:underline}
 #v-hours .rd{color:#d32f2f}
-#v-hours table.sh{font-size:14px}#v-hours table.sh th,#v-hours table.sh td{padding:6px 4px}
+#v-hours table.sh{font-size:13px}#v-hours table.sh th,#v-hours table.sh td{padding:6px 2px}#v-hours table.sh th{font-size:11px;line-height:1.2}
+#v-hours table.sh tr[data-g]{cursor:pointer}#v-hours table.sh button.nm{margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:13px;font-weight:600;text-align:left;text-decoration:underline}
+#v-hours .ch{color:#8A5A00;font-weight:700}
+#v-hours dialog{border:0;border-radius:20px;padding:14px;width:min(96vw,480px);background:var(--st);color:var(--ink)}#v-hours dialog::backdrop{background:rgba(0,0,0,.55)}
+#v-hours dialog h2{font-size:17px;margin:0 0 8px}
+#v-hours .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px}#v-hours .sum b{display:block;font-size:17px}
+#v-hours .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}#v-hours .cal i{font-style:normal;font-size:11px;text-align:center;color:var(--muted)}
+#v-hours .dd{border:1px solid var(--hl);border-radius:8px;text-align:center;min-height:42px;padding:2px;font-weight:700;font-size:14px}#v-hours .dd span{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+#v-hours .dd.f{border-style:dashed;border-color:var(--line);color:var(--muted)}#v-hours .dd.hol{background:rgba(212,175,55,.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #v-hours .ch{color:#E6B655}}
 #v-hours table.sh td:first-child{font-weight:600}#v-hours table.sh .tn{display:block;color:var(--muted);font-weight:400}
 #v-hours .cw{color:#0B2A7A;font-weight:700}#v-hours .cl{color:#C62828;font-weight:700}#v-hours .cm{color:#1B7F3B;font-weight:700}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #v-hours .cw{color:#8FB4FF}:root:not([data-theme="light"]) #v-hours .cl{color:#FF8A80}:root:not([data-theme="light"]) #v-hours .cm{color:#6FD59A}}
@@ -342,6 +351,7 @@ body[data-view="home"] #bnav a[href="#home"],body[data-view="calc"] #bnav a[href
   <div class="hhd"><div id="h-ttl" class="httl">Менің сағатым</div><button id="h-pb" type="button" aria-pressed="false" hidden>Өткен ай қорытындысы</button><button id="h-vip" type="button" aria-pressed="false" hidden>Барлық күзетші</button><button id="h-lo" type="button" hidden>Шығу</button></div>
   <div id="h-upd" class="card updb" hidden>Деректер жаңартылды. <button id="h-ub" type="button">Жаңарту</button></div>
   <div id="h-app"></div>
+  <dialog id="h-dlg"></dialog>
 </section>
 <section id="v-calc" hidden>
 <div class="tb"><a class="bk" href="#home" aria-label="Артқа"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>Маршрут есептегіш</div>
@@ -685,17 +695,28 @@ async function drawAll(){
   const j=r.j;asel=j.ym||'';xl=null;
   if(!j.rows||!j.rows.length){$('app').innerHTML='<div class="card">Деректер әлі жарияланбаған.</div>';return}
   const chips='<div class="chips">'+j.months.filter(m=>m.ym<=CK).slice(-2).map(m=>`<button type="button" class="chip" data-a="${m.ym}" aria-pressed="${m.ym===j.ym}">${m.name}</button>`).join('')+'</div>';
-  if(!j.rows[0][5]){$('app').innerHTML=chips+'<div class="card">Ауысымдар көрінуі үшін бұл айды админнен қайта жариялау керек.</div>';return}
+  if(!j.rows[0][11]){$('app').innerHTML=chips+'<div class="card">Ауысымдар көрінуі үшін бұл айды админнен қайта жариялау керек.</div>';return}
   const N=['1-ауысым','2-ауысым','3-ауысым','4-ауысым','8 сағаттық'];
-  const D=N.map((_,k)=>j.rows.filter(x=>x[5]===k+1).map(([t,w,l,m,n,s,b,warn])=>({t,w,l,m,n,s,b,warn})));
+  const D=N.map((_,k)=>j.rows.filter(x=>x[5]===k+1).map(([t,w,l,m,n,s,b,warn,p,pr,hol,d])=>({t,w,l,m,n,s,b,warn,p,pr,hol,d})));
   const ks=shf?[shf-1]:[0,1,2,3,4].filter(k=>D[k].length),mn=(j.months.find(m=>m.ym===j.ym)||{}).name||'';
   xl={ks,N,D,title:mn+' '+j.ym.slice(0,4),file:(shf?N[shf-1]:'Барлық ауысым')+'_'+mn+'.xlsx'};
   const tabs='<div class="chips">'+['1-ауысым','2-ауысым','3-ауысым','4-ауысым','Барлығы'].map((n,i)=>{const v=i<4?i+1:0;return`<button type="button" class="chip" data-s="${v}" aria-pressed="${v===shf}">${n}</button>`}).join('')+'</div>';
-  const tri=(w,l,m)=>`<td class="cw">${fmt(w)}</td><td class="cl">${fmt(l)}</td><td class="cm">${fmt(m)}</td>`;
+  const tri=(w,l,m,p,o)=>`<td class="cw">${fmt(w)}</td><td class="cl">${fmt(l)}</td><td class="cm">${fmt(m)}</td><td class="${p<0?'cl':'cm'}">${sgn(p)}</td><td class="ch">${fmt(o)}</td>`;
   const tot=(a,x)=>a.reduce((s,p)=>s+p[x],0);
-  const sec=k=>`<div class="card" style="padding:8px 6px"><h2>${N[k]} · ${D[k].length} адам</h2><table class="sh"><thead><tr><th>Күзетші</th><th class="cw">Істеген</th><th class="cl">Істеу керек</th><th class="cm">Норма</th></tr></thead><tbody>${D[k].map((p,i)=>`<tr${p.t===ME.tab?' class="me"':''}><td>${i+1}. ${esc(p.n||'')}${p.s!==p.b&&p.s<5?` <small>(${p.b}→${p.s})</small>`:''}${p.warn?' ⚠':''}<small class="tn">№ ${esc(p.t)}</small></td>${tri(p.w,p.l,p.m)}</tr>`).join('')}<tr><td>Барлығы</td>${tri(tot(D[k],'w'),tot(D[k],'l'),tot(D[k],'m'))}</tr></tbody></table></div>`;
-  $('app').innerHTML=chips+tabs+ks.map(sec).join('')+'<button type="button" data-x="1">Excel жүктеу</button>'+(j.last?`<div class="note">Табель ${j.last}-күнге дейін толған.</div>`:'');
+  const sec=k=>`<div class="card" style="padding:8px 4px"><h2>${N[k]} · ${D[k].length} адам</h2><table class="sh"><thead><tr><th>Күзетші</th><th class="cw">Істе-<br>ген</th><th class="cl">Істеу<br>керек</th><th class="cm">Норма</th><th>Болжам<br>+/−</th><th class="ch">Мей-<br>рам</th></tr></thead><tbody>${D[k].map((p,i)=>`<tr data-g="${esc(p.t)}"${p.t===ME.tab?' class="me"':''}><td><button type="button" class="nm">${i+1}. ${esc(p.n||'')}</button>${p.s!==p.b?` <small>(${p.b}→${p.s})</small>`:''}${p.warn?' ⚠':''}<small class="tn">№ ${esc(p.t)}</small></td>${tri(p.w,p.l,p.m,p.p,p.hol)}</tr>`).join('')}<tr><td>Барлығы</td>${tri(tot(D[k],'w'),tot(D[k],'l'),tot(D[k],'m'),tot(D[k],'p'),tot(D[k],'hol'))}</tr></tbody></table></div>`;
+  vd={ym:j.ym,last:j.last,D};
+  $('app').innerHTML=chips+tabs+ks.filter(k=>k<4).map(sec).join('')+'<button type="button" data-x="1">Excel жүктеу</button>'+(j.last?`<div class="note">Табель ${j.last}-күнге дейін толған.</div>`:'');
 }
+const HOL=['01-01','01-02','01-07','03-08','03-21','03-22','03-23','05-01','05-07','05-09','07-06','08-30','10-25','12-16'];
+let vd=null;
+function openGuard(t){
+  const p=vd&&vd.D.flat().find(x=>x.t===t);if(!p)return;
+  const [y,mo]=vd.ym.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,g=$('dlg');
+  const box=(n,v,c)=>`<div>${n}<b class="${c||''}">${v}</b></div>`;
+  g.innerHTML=`<h2>${esc(p.n||'')} <small>№ ${esc(p.t)} · ${p.s}-ауысым</small></h2><div class="sum">${box('Істеген',fmt(p.w),'cw')}${box('Істеу керек',fmt(p.l),'cl')}${box('Норма',fmt(p.m),'cm')}${box('Болжам',fmt(p.pr))}${box('Болжам +/−',sgn(p.p),p.p<0?'cl':'cm')}${box('Мейрам',fmt(p.hol),'ch')}</div><div class="cal">${['Дс','Сс','Ср','Бс','Жм','Сб','Жс'].map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat(first)}${p.d.map((v,i)=>`<div class="dd${i>=vd.last?' f':''}${HOL.includes(String(mo).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'))?' hol':''}"><span>${i+1}</span>${typeof v==='string'?esc(v):v?fmt(v):'–'}</div>`).join('')}</div><div class="note">Үзік жиек — болжам. Сары күн — мейрам.</div><button type="button" id="h-dx">Жабу</button>`;
+  $('dx').onclick=()=>g.close();g.showModal();
+}
+window.addEventListener('hashchange',()=>{const g=$('dlg');if(g&&g.open)g.close()});
 function saveXlsx(){
   if(!xl)return;const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(makeXlsx(xl.ks,xl.N,xl.D,xl.title),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -716,7 +737,7 @@ $('pb').onclick=()=>{showPrev=!showPrev;if(showPrev){showAll=false;$('vip').setA
 $('vip').onclick=()=>{showAll=!showAll;if(showAll){showPrev=false;$('pb').setAttribute('aria-pressed','false')}$('vip').setAttribute('aria-pressed',showAll);draw()};
 $('ub').onclick=()=>{$('upd').hidden=true;start()};
 $('lo').onclick=()=>{save('');window.__setVip&&window.__setVip(false);ME=null;$('upd').hidden=true;loginView()};
-$('app').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-i]');if(b){sel=+b.dataset.i;draw()}const a=e.target.closest&&e.target.closest('button[data-a]');if(a){asel=a.dataset.a;draw()}const s=e.target.closest&&e.target.closest('button[data-s]');if(s){shf=+s.dataset.s;draw()}if(e.target.closest&&e.target.closest('button[data-x]'))saveXlsx()});
+$('app').addEventListener('click',e=>{const gr=e.target.closest&&e.target.closest('tr[data-g]');if(gr){openGuard(gr.dataset.g);return}const b=e.target.closest&&e.target.closest('button[data-i]');if(b){sel=+b.dataset.i;draw()}const a=e.target.closest&&e.target.closest('button[data-a]');if(a){asel=a.dataset.a;draw()}const s=e.target.closest&&e.target.closest('button[data-s]');if(s){shf=+s.dataset.s;draw()}if(e.target.closest&&e.target.closest('button[data-x]'))saveXlsx()});
 let inited=false;
 window.__hoursInit=()=>{if(inited)return;inited=true;TOKEN?start():loginView()};
 window.__hoursAcademyAuth=async()=>{if(!TOKEN)return false;const r=await call('/api/me');if(r.s===401){save('');ME=null;inited=false;return false;}if(!r.ok||r.j.must_change)return false;ME=r.j;return true;};
