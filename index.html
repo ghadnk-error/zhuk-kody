@@ -608,7 +608,7 @@ async function start(){
 const notes=c=>(c.e8?`<div class="note">8 сағаттық график${c.s8>0?` (${c.s8+1}-күннен)`:''}: күніне 8 сағат, 5 сағаттық күн есептелмейді.</div>`:'')+(c.st?`<div class="note">Жаңа күзетші: норма ${c.st+1}-күннен бастап есептелген.</div>`:'');
 function curHtml(c){
   const R=x=>c.norm>0?Math.min(100,x/c.norm*100):(x>0?100:0);
-  const cells=c.cal.map((raw,i)=>{const pv=c.pj&&c.pj[i-c.last];const t=typeof raw==='string'?raw:(i>=c.last?(pv>0?fmt(pv):''):(raw>0?fmt(raw):'–'));return`<div class="d${i>=c.last?' p':''}${t==='–'?' z':''}"><span>${i+1}</span>${esc(t)}</div>`}).join('');
+  const cells=c.cal.map((raw,i)=>{const wait=c.pd&&i===c.last-1,pv=wait?c.pd:c.pj&&c.pj[i-c.last];const t=typeof raw==='string'?raw:(i>=c.last||wait?(pv>0?fmt(pv):''):(raw>0?fmt(raw):'–'));return`<div class="d${i>=c.last||wait?' p':''}${t==='–'?' z':''}"><span>${i+1}</span>${esc(t)}</div>`}).join('');
   return`<div class="card">
   <div class="row"><span>Айлық норма</span><b>${fmt(c.norm)} сағ</b></div>${notes(c)}
   <div class="row"><span>${c.last}-күнге дейін істелген</span><b>${fmt(c.worked)} сағ</b></div>
@@ -713,7 +713,7 @@ function openGuard(t){
   const p=vd&&vd.D.flat().find(x=>x.t===t);if(!p)return;
   const [y,mo]=vd.ym.split('-').map(Number),first=(new Date(y,mo-1,1).getDay()+6)%7,g=$('dlg');
   const box=(n,v,c)=>`<div>${n}<b class="${c||''}">${v}</b></div>`;
-  g.innerHTML=`<h2>${esc(p.n||'')} <small>№ ${esc(p.t)} · ${p.s}-ауысым</small></h2><div class="sum">${box('Істеген',fmt(p.w),'cw')}${box('Істеу керек',fmt(p.l),'cl')}${box('Норма',fmt(p.m),'cm')}${box('Болжам',fmt(p.pr))}${box('Болжам +/−',sgn(p.p),p.p<0?'cl':'cm')}${box('Мейрам',fmt(p.hol),'ch')}</div><div class="cal">${['Дс','Сс','Ср','Бс','Жм','Сб','Жс'].map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat(first)}${p.d.map((v,i)=>`<div class="dd${i>=vd.last?' f':''}${HOL.includes(String(mo).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'))?' hol':''}"><span>${i+1}</span>${typeof v==='string'?esc(v):v?fmt(v):'–'}</div>`).join('')}</div><div class="note">Үзік жиек — болжам. Сары күн — мейрам.</div><button type="button" id="h-dx">Жабу</button>`;
+  g.innerHTML=`<h2>${esc(p.n||'')} <small>№ ${esc(p.t)} · ${p.s}-ауысым</small></h2><div class="sum">${box('Істеген',fmt(p.w),'cw')}${box('Істеу керек',fmt(p.l),'cl')}${box('Норма',fmt(p.m),'cm')}${box('Болжам',fmt(p.pr))}${box('Болжам +/−',sgn(p.p),p.p<0?'cl':'cm')}${box('Мейрам',fmt(p.hol),'ch')}</div><div class="cal">${['Дс','Сс','Ср','Бс','Жм','Сб','Жс'].map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat(first)}${p.d.map((v,i)=>`<div class="dd${i>=vd.last||v<0?' f':''}${HOL.includes(String(mo).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'))?' hol':''}"><span>${i+1}</span>${typeof v==='string'?esc(v):v?fmt(Math.abs(v)):'–'}</div>`).join('')}</div><div class="note">Үзік жиек — болжам. Сары күн — мейрам.</div><button type="button" id="h-dx">Жабу</button>`;
   $('dx').onclick=()=>g.close();g.showModal();
 }
 window.addEventListener('hashchange',()=>{const g=$('dlg');if(g&&g.open)g.close()});
