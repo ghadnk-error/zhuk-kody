@@ -855,7 +855,8 @@ preset(0);
   try{id=localStorage.getItem('sg_dev')||'';if(!/^[0-9a-f]{24}$/.test(id)){id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sg_dev',id)}}catch(e){return}
   const last={};
   window.__hit=v=>{if(v==='calc')return;const n=Date.now();if(last[v]&&n-last[v]<180000)return;last[v]=n;
-    try{fetch(API+'/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:id,view:v}),keepalive:true}).catch(()=>{})}catch(e){}};
+    let tk='';try{tk=localStorage.getItem('sg_tok')||''}catch(e){}
+    try{fetch(API+'/api/hit',{method:'POST',headers:Object.assign({'content-type':'application/json'},tk?{authorization:'Bearer '+tk}:{}),body:JSON.stringify({dev:id,view:v}),keepalive:true}).catch(()=>{})}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.__hit(document.body.dataset.view||'wagons')});
   window.__hit(document.body.dataset.view||'wagons');
   let qf=0,qn=0,tm=0,busy=false;
@@ -978,7 +979,7 @@ button:active,.bk:active,#bnav a:active{scale:.95}
       const get=async p=>{const r=await fetch(API+p,{headers:{authorization:'Bearer '+tok}});return r.ok?r.json():null};
       const v=await get('/api/ver');
       if(!v||(o&&o.tok===tok.slice(0,8)&&o.v===v.v))return;
-      const m=await get('/api/me');          // тек табель жаңарғанда сұралады
+      const m=await get('/api/me?bg=1');          // тек табель жаңарғанда сұралады
       if(!m||!m.card)return;
       const sig=JSON.stringify([m.ym,m.card.worked,m.card.cal]);
       const same=o&&o.tab===m.tab;
