@@ -415,7 +415,7 @@ q2.addEventListener("input", render2);
 const V = {home:document.getElementById("v-home"), wagons:document.getElementById("v-wagons"), stations:document.getElementById("v-stations"), hours:document.getElementById("v-hours"), calc:document.getElementById("v-calc"), academy:document.getElementById("v-academy")};
 const tC = document.getElementById("t-calc"), hg = document.getElementById("home-g");
 let vipOn = false; try { vipOn = localStorage.getItem("sg_vip") === "1"; } catch(e){}
-const CALC_ON = false; // есептегіш уақытша өшірулі (қайта қосу: true)
+const CALC_ON = true; // есептегіш қосулы (уақытша өшіру: false)
 function vipUi(){ const c = CALC_ON && vipOn; tC.hidden = !c; hg.dataset.vip = c ? "1" : "0"; }
 vipUi();
 function setVip(on){ vipOn = !!on; vipUi(); try { vipOn ? localStorage.setItem("sg_vip","1") : localStorage.removeItem("sg_vip"); } catch(e){} if (!vipOn && document.body.dataset.view === "calc") location.hash = "home"; }
@@ -759,11 +759,11 @@ const CK=(i,k,v,n)=>`<label class="chk"><input type="checkbox" data-i="${i}" dat
 const TI=(i,k,v,n)=>`<label>${n}<input type="time" data-i="${i}" data-k="${k}" value="${v||''}"></label>`;
 const ov=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
 function vis(){const last=legs[legs.length-1],end=!!last.e;
-  $('add').style.display=$('addr').style.display=end?'none':'';$('del').style.display=legs.length>1?'':'none';}
+  $('add').style.display=$('addr').style.display=end?'none':'';if(cur===1||cur===2)$('add').style.display='';$('del').style.display=legs.length>1?'':'none';if(cur===0)$('addr').style.display='none';if(cur===3)$('add').style.display=$('addr').style.display=$('del').style.display='none';}
 function renderLegs(){renderLegs0();vis()}
 function renderLegs0(){
   $('legs').innerHTML=legs.map((l,i)=>(i&&!legs[i-1].e&&!l.e?`<div class="cb rest"><h2>Демалыс: ${i}-жол мен ${i+1}-жол арасы</h2><div class="cg"><label>Демалыс басталды<input type="time" data-i="${i}" data-k="rs" value="${l.rs||''}"></label><label>Демалыс аяқталды<input type="time" data-i="${i}" data-k="re" value="${l.re||''}"></label></div><p class="cmu" style="margin-top:8px">Бос қалдырсаңыз, демалыс есептелмейді.</p></div>`:'')+
-  `<div class="cb"><h2>${i+1}. ${l.e?'Резервпен қайту':l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${CK(i,'e',l.e,'Резервпен жүрді (құрамсыз, бос)')}${!l.e?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
+  `<div class="cb"><h2>${i+1}. ${l.e?(cur===3&&i===0?'Резервпен бару':'Резервпен қайту'):l.o?'Тастанды құрам':l.pb?'Тастанды құрамды алып жүру':l.pa?'Алып жүру, жолда тастанды болды':'Алып жүру'}</h2><div class="cg">${KEYS.filter(([k])=>l.e?k==='d'||k==='a':!l.o||k==='q'||k==='h').map(([k,n])=>`<label>${cur===3&&l.e?(k==='d'?'Резерв шықты':'Резерв жетті'):l.pa&&k==='a'?'Құрам тоқтады':n}<input type="time" data-i="${i}" data-k="${k}" value="${l[k]||''}"></label>`).join('')}</div>${cur===3||(cur===2&&!l.e)?'':CK(i,'e',l.e,'Резервпен жүрді (құрамсыз, бос)')}${cur===1&&!l.e?CK(i,'ta',l.ta,'Тастанды стансаға жетті (күту уақыты пикет)'):''}${!l.e&&cur!==0&&cur!==1&&cur!==2?`<div class="cg">${TI(i,'ps',l.ps,'Демалыс басталды')}${TI(i,'pe',l.pe,'Демалыс аяқталды')}</div>`:''}</div>`).join('');
 }
 function calc(){
   const all=legs.slice(),need=l=>(l.e?['d','a']:['q','d','a','h']).some(k=>l[k]);
@@ -785,11 +785,12 @@ function calc0(){
       const hp=t[4*i];let rs=hp,re=hp;
       if(!legs[i-1].e&&!l.e&&l.rs&&l.re){rs=P(l.rs);while(rs<hp)rs+=1440;re=P(l.re);while(re<rs)re+=1440;
         if(rs>q||re>q){warn.push(`${i}-жол мен ${i+1}-жол арасындағы демалыс қабылдау уақытынан асып кетті, қысқартылды.`);rs=Math.min(rs,q);re=Math.min(re,q)}}
-      S('guard','Тапсыру мен қабылдау арасы',hp,rs,1);
+      const gc=!legs[i-1].e&&legs[i-1].ta?'pik':'guard',gn=gc==='pik'?'Пикет':'Тапсыру мен қабылдау арасы';
+      S(gc,gn,hp,rs,1);
       S('rest','Демалыс',rs,re,rk,'× '+Math.round(rk*100)+'%');
-      S('guard','Тапсыру мен қабылдау арасы',re,q,1);
+      S(gc,gn,re,q,1);
     }
-    const from=rows.length,pb=!l.e&&l.pb,pa=!l.e&&l.pa;
+    const from=rows.length,pt=i>0&&!legs[i-1].e&&legs[i-1].ta,pb=!l.e&&(l.pb||pt),pa=!l.e&&(l.pa||l.ta);
     S(pb?'pik':'guard',pb?'Пикет':'Станциядағы күзет',i?q:t[0],d,1);
     S(l.e?'res':'esc',l.e?'Резерв':'Алып жүру',d,a,l.e?ek:1,l.e?'× '+Math.round(ek*100)+'%':'');
     S(pa?'pik':'guard',pa?'Пикет':'Станциядағы күзет',a,h,1);
@@ -812,7 +813,7 @@ function calc0(){
     let tot=0,ng=0;
     rows.forEach(r=>{
       tot+=ov(r.a,r.b,1440*k,1440*k+1440)*r.f;
-      W.forEach(([x,y])=>{x=Math.max(x,1440*k);y=Math.min(y,1440*k+1440);if(y>x)ng+=ov(r.a,r.b,x,y)*r.f});
+      if(!(cur===3&&(r.cat==='res'||r.cat==='rest')))W.forEach(([x,y])=>{x=Math.max(x,1440*k);y=Math.min(y,1440*k+1440);if(y>x)ng+=ov(r.a,r.b,x,y)*r.f});
     });
     dayTot.push(tot);dayNight.push(ng);
   }
@@ -831,7 +832,7 @@ function calc0(){
 }
 $('legs').addEventListener('input',e=>{
   const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;
-  legs[i][k]=k==='e'?e.target.checked:e.target.value;if(k==='e')renderLegs();calc();
+  legs[i][k]=(k==='e'||k==='ta')?e.target.checked:e.target.value;if(k==='e')renderLegs();calc();
 });
 $('start').addEventListener('change',calc);
 
