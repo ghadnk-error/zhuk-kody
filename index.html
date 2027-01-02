@@ -425,7 +425,7 @@ function show(view){
   document.body.dataset.view = view;
   if (view === "hours" && window.__hoursInit) window.__hoursInit();
   if (view === "academy" && window.__academyInit) window.__academyInit();
-  if (window.__hit && view !== "calc") window.__hit(view);
+  if (window.__hit) window.__hit(view);
   window.scrollTo(0,0);
 }
 const initialHash = location.hash.slice(1);
@@ -855,11 +855,12 @@ preset(0);
   let id='';
   try{id=localStorage.getItem('sg_dev')||'';if(!/^[0-9a-f]{24}$/.test(id)){id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sg_dev',id)}}catch(e){return}
   const last={};
-  window.__hit=v=>{if(v==='calc')return;const n=Date.now();if(last[v]&&n-last[v]<180000)return;last[v]=n;
+  window.__hit=v=>{const n=Date.now();if(last[v]&&n-last[v]<1000)return;last[v]=n;   // әр ашылу саналады
     let tk='';try{tk=localStorage.getItem('sg_tok')||''}catch(e){}
     try{fetch(API+'/api/hit',{method:'POST',headers:Object.assign({'content-type':'application/json'},tk?{authorization:'Bearer '+tk}:{}),body:JSON.stringify({dev:id,view:v}),keepalive:true}).catch(()=>{})}catch(e){}};
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.__hit(document.body.dataset.view||'wagons')});
-  window.__hit(document.body.dataset.view||'wagons');
+  let away=0;   // 'open' = қосымшаға бір кіру
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(away&&Date.now()-away>10000){window.__hit('open');window.__hit(document.body.dataset.view||'home')}away=0});
+  window.__hit('open');window.__hit(document.body.dataset.view||'home');
   let qf=0,qn=0,tm=0,busy=false;
   try{const o=JSON.parse(localStorage.getItem('sg_chk')||'{}');qf=o.f|0;qn=o.n|0}catch(e){}
   const keep=()=>{try{localStorage.setItem('sg_chk',JSON.stringify({f:qf,n:qn}))}catch(e){}};
